@@ -117,10 +117,10 @@ const siteConfig = {
     memories: {
       intro: "A few special moments from our journey together.",
       images: [
-        "/images/photo1.svg", // Replace with your photos
-        "/images/photo2.svg",
-        "/images/photo3.svg",
-        "/images/photo4.svg",
+        "/apple-farm.png",
+        "/coldplay.png",
+        "/graduation.png",
+        "/tulip-farm.png",
       ],
     },
     milestones: [

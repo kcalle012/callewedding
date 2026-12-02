@@ -8,7 +8,7 @@ function Timeline() {
   const planningItems = siteConfig.timeline?.planningItems || [];
   const showPlanning = siteConfig.timeline?.showPlanningTimeline && planningItems.length > 0;
   
-  const [activeTab, setActiveTab] = useState('relationship');
+  const [activeTab, setActiveTab] = useState('all');
 
   // Combine items if showing both
   const allItems = showPlanning && activeTab === 'all'

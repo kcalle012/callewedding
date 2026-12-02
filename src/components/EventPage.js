@@ -6,7 +6,7 @@ import Input from './ui/Input';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:5002';
 
-// Steps: 1=email lookup, 2=guest selection, 3=event selection, 4=accommodation, 5=details+submit
+// Steps: 1=email lookup, 2=guest selection, 3=event selection, 5=details+submit
 
 function EventPage() {
   const [step, setStep] = useState(1);
@@ -24,9 +24,6 @@ function EventPage() {
   const [openEvent, setOpenEvent] = useState(null);
   const [rsvp, setRsvp] = useState({});
   const [perform, setPerform] = useState(false);
-
-  // Step 4 — accommodation
-  const [needAccommodation, setNeedAccommodation] = useState('');
 
   // Step 5 — submit
   const [loading, setLoading] = useState(false);
@@ -168,7 +165,6 @@ function EventPage() {
             .filter(([, v]) => v)
             .map(([id]) => events.find((ev) => ev.id === Number(id))?.name)
             .filter(Boolean),
-          accommodation: needAccommodation || 'Not Specified',
           performance: perform,
           countryCode,
           contact,
@@ -409,47 +405,11 @@ function EventPage() {
               ))}
             </div>
             <div className="text-center mt-10">
-              <Button variant="primary" size="lg" onClick={() => setStep(4)}>
+              <Button variant="primary" size="lg" onClick={() => setStep(5)}>
                 Next
               </Button>
             </div>
           </>
-
-        /* ── Step 4: Accommodation ── */
-        ) : step === 4 ? (
-          <Card className="max-w-lg mx-auto p-8">
-            <h3 className="text-2xl font-semibold text-apple-gray-900 mb-6 text-center">
-              When can we expect to welcome you?
-            </h3>
-            <div className="mb-6">
-              <label className="block text-sm font-medium text-apple-gray-700 mb-2">
-                Select your arrival time:
-              </label>
-              <select
-                onChange={(e) => setNeedAccommodation(e.target.value)}
-                className="input-apple"
-              >
-                <option value="" disabled>Please choose an option</option>
-                {siteConfig.events.accommodationOptions.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-              </select>
-            </div>
-            <div className="text-center mb-6">
-              <Button
-                variant={needAccommodation === 'NoStay' ? 'primary' : 'secondary'}
-                onClick={() => setNeedAccommodation('NoStay')}
-                size="sm"
-              >
-                No, I won't be staying
-              </Button>
-            </div>
-            <div className="text-center">
-              <Button variant="primary" size="lg" onClick={() => setStep(5)} className="w-full">
-                Next
-              </Button>
-            </div>
-          </Card>
 
         /* ── Step 5: Contact details + submit ── */
         ) : (
