@@ -32,7 +32,6 @@ function PhotoGallery() {
           id: `memory-${idx}`,
           url: img,
           caption: `Memory ${idx + 1}`,
-          date: new Date().toISOString(),
           category: 'memories',
         }));
         allPhotos.push(...memoryPhotos);

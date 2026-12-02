@@ -6,6 +6,7 @@ const { google } = require('googleapis');
 const fs = require('fs');
 const path = require('path');
 const cors = require('cors');
+const spotify = require('./spotify');
 
 const app = express();
 const PORT = process.env.PORT || 5002;
@@ -215,17 +216,37 @@ app.get('/rsvp/lookup', async (req, res) => {
 // If a row for this email already exists, it is overwritten.
 // ============================================================
 app.post('/rsvp/submit', async (req, res) => {
-  const { email, attending, declined } = req.body;
+  const { email, attending, declined, events, performance, countryCode, contact, song, songNote } = req.body;
 
   if (!email || !Array.isArray(attending) || !Array.isArray(declined)) {
     return res.status(400).json({ success: false, message: 'Invalid payload.' });
   }
 
+  let spotifyAdded = false;
+  let spotifyError = null;
+
+  // If a song was selected, try adding it to the Spotify playlist
+  if (song && (song.uri || song.id)) {
+    try {
+      const trackUri = song.uri || `spotify:track:${song.id}`;
+      await spotify.addTrackToPlaylist(trackUri);
+      spotifyAdded = true;
+      console.log(`Successfully added song ${song.name || trackUri} to Spotify playlist.`);
+    } catch (err) {
+      console.error('Failed to add song to Spotify playlist:', err.message);
+      spotifyError = err.message;
+    }
+  }
+
   try {
+    const songSummary = song
+      ? `${song.name} - ${song.artist}${songNote ? ` (Note: ${songNote})` : ''}${song.externalUrl ? ` [${song.externalUrl}]` : ''}`
+      : '';
+
     // Read all existing rows to find if this email already has an entry
     const existing = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: 'RSVPs!A:D',
+      range: 'RSVPs!A:H',
     });
 
     const rows = existing.data.values || [];
@@ -239,6 +260,10 @@ app.post('/rsvp/submit', async (req, res) => {
       email,
       attending.join(', '),
       declined.join(', '),
+      Array.isArray(events) ? events.join(', ') : (events || ''),
+      performance ? 'Yes' : 'No',
+      contact ? `${countryCode || ''} ${contact}`.trim() : '',
+      songSummary,
     ];
 
     if (existingRowIndex !== -1) {
@@ -246,7 +271,7 @@ app.post('/rsvp/submit', async (req, res) => {
       const sheetRow = existingRowIndex + 1;
       await sheets.spreadsheets.values.update({
         spreadsheetId: SPREADSHEET_ID,
-        range: `RSVPs!A${sheetRow}:D${sheetRow}`,
+        range: `RSVPs!A${sheetRow}:H${sheetRow}`,
         valueInputOption: 'USER_ENTERED',
         requestBody: { values: [newRow] },
       });
@@ -254,16 +279,170 @@ app.post('/rsvp/submit', async (req, res) => {
       // No existing entry — append a new row
       await sheets.spreadsheets.values.append({
         spreadsheetId: SPREADSHEET_ID,
-        range: 'RSVPs!A:D',
+        range: 'RSVPs!A:H',
         valueInputOption: 'USER_ENTERED',
         requestBody: { values: [newRow] },
       });
     }
 
-    return res.json({ success: true, message: 'RSVP submitted successfully!' });
+    return res.json({
+      success: true,
+      message: 'RSVP submitted successfully!',
+      spotifyAdded,
+      spotifyError: spotifyError ? 'Song recorded on RSVP, but Spotify sync failed' : null,
+    });
   } catch (error) {
     console.error('Error submitting RSVP:', error.message);
     return res.status(500).json({ success: false, message: 'Failed to submit RSVP.' });
+  }
+});
+
+// ============================================================
+// Spotify Search Proxy & Playlist Management
+// ============================================================
+
+// Search tracks proxy (keeps Spotify secret on the backend)
+app.get('/spotify/search', async (req, res) => {
+  const query = (req.query.q || req.query.query || '').trim();
+  const limit = parseInt(req.query.limit, 10) || 10;
+
+  if (!query) {
+    return res.json({ success: true, tracks: [] });
+  }
+
+  try {
+    const tracks = await spotify.searchTracks(query, limit);
+    return res.json({ success: true, tracks });
+  } catch (error) {
+    console.error('Spotify search error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to search Spotify tracks',
+      error: error.message,
+    });
+  }
+});
+
+// Add track directly to the wedding playlist
+app.post('/spotify/add-track', async (req, res) => {
+  const { uri, trackId, name, artist, guestName, note } = req.body;
+  const target = uri || trackId;
+
+  if (!target) {
+    return res.status(400).json({ success: false, message: 'Track uri or trackId is required.' });
+  }
+
+  try {
+    const result = await spotify.addTrackToPlaylist(target);
+    return res.json({
+      success: true,
+      message: `Added "${name || 'track'}" to wedding playlist!`,
+      ...result,
+    });
+  } catch (error) {
+    console.error('Spotify add track error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to add track to Spotify playlist',
+      error: error.message,
+    });
+  }
+});
+
+// Create a new wedding playlist
+app.post('/spotify/create-playlist', async (req, res) => {
+  const { name, description, isPublic } = req.body;
+
+  try {
+    const playlist = await spotify.createPlaylist(name, description, isPublic);
+    return res.json({
+      success: true,
+      message: 'Wedding playlist created successfully!',
+      playlist,
+    });
+  } catch (error) {
+    console.error('Spotify create playlist error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to create Spotify playlist',
+      error: error.message,
+    });
+  }
+});
+
+// Get playlist info / link
+app.get('/spotify/playlist', async (req, res) => {
+  try {
+    const playlist = await spotify.getPlaylistDetails();
+    return res.json({ success: true, playlist });
+  } catch (error) {
+    console.error('Spotify get playlist error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to get Spotify playlist info',
+      error: error.message,
+    });
+  }
+});
+
+// Spotify OAuth helper to get Refresh Token
+app.get('/spotify/auth', (req, res) => {
+  try {
+    const host = req.get('host');
+    const protocol = req.protocol;
+    const redirectUri = process.env.SPOTIFY_REDIRECT_URI || `${protocol}://${host}/spotify/callback`;
+    const authUrl = spotify.getAuthorizeUrl(redirectUri);
+    res.redirect(authUrl);
+  } catch (error) {
+    res.status(500).send(`Spotify Auth Error: ${error.message}`);
+  }
+});
+
+// Spotify OAuth Callback
+app.get('/spotify/callback', async (req, res) => {
+  const { code, error } = req.query;
+
+  if (error) {
+    return res.status(400).send(`Spotify Authorization Denied: ${error}`);
+  }
+
+  if (!code) {
+    return res.status(400).send('Missing authorization code.');
+  }
+
+  try {
+    const host = req.get('host');
+    const protocol = req.protocol;
+    const redirectUri = process.env.SPOTIFY_REDIRECT_URI || `${protocol}://${host}/spotify/callback`;
+    const tokens = await spotify.exchangeCodeForTokens(code, redirectUri);
+
+    res.send(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Spotify Connected</title>
+          <style>
+            body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 40px; background: #fafafa; color: #111; }
+            .card { background: white; padding: 30px; border-radius: 12px; max-width: 650px; margin: 0 auto; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+            h2 { color: #1DB954; margin-top: 0; }
+            pre { background: #f4f4f4; padding: 12px; border-radius: 6px; overflow-x: auto; word-break: break-all; white-space: pre-wrap; }
+            .badge { display: inline-block; background: #e6f9ed; color: #107c41; padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 15px; }
+          </style>
+        </head>
+        <body>
+          <div class="card">
+            <span class="badge">Connected Successfully</span>
+            <h2>Spotify Authorization Complete!</h2>
+            <p>Add this <code>SPOTIFY_REFRESH_TOKEN</code> to your <code>.env</code> file:</p>
+            <pre>SPOTIFY_REFRESH_TOKEN=${tokens.refresh_token}</pre>
+            <p>You can now close this page or return to your wedding website.</p>
+          </div>
+        </body>
+      </html>
+    `);
+  } catch (err) {
+    console.error('Spotify callback exchange error:', err.message);
+    res.status(500).send(`Failed to exchange Spotify token: ${err.message}`);
   }
 });
 

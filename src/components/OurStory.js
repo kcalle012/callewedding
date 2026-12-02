@@ -8,12 +8,12 @@ function OurStory() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const { howWeMet, proposal, milestones = [] } = siteConfig.ourStory || {};
 
-  // Automatically change image every 3 seconds
+  // Automatically change image every 5 seconds
   useEffect(() => {
     if (images.length > 0) {
       const interval = setInterval(() => {
         setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
-      }, 3000);
+      }, 5000);
       return () => clearInterval(interval);
     }
   }, [images.length]);
@@ -148,13 +148,34 @@ function OurStory() {
               </p>
             </div>
 
-            <div className="relative max-w-4xl mx-auto">
-              <div className="relative h-96 rounded-2xl overflow-hidden shadow-apple-lg">
-                <img
-                  src={images[currentImageIndex]}
-                  alt={`Memory ${currentImageIndex + 1}`}
-                  className="w-full h-full object-cover transition-opacity duration-500"
-                />
+            <div className="relative max-w-xl mx-auto">
+              <div className="relative aspect-[3/4] rounded-2xl overflow-hidden shadow-apple-lg bg-apple-gray-100">
+                {images.map((src, index) => {
+                  const isActive = index === currentImageIndex;
+                  return (
+                    <div
+                      key={src}
+                      className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                        isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                      }`}
+                      aria-hidden={!isActive}
+                    >
+                      {/* Blurred backdrop so non-portrait photos fill the frame */}
+                      <img
+                        src={src}
+                        alt=""
+                        className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-60"
+                      />
+                      <img
+                        src={src}
+                        alt={`Memory ${index + 1}`}
+                        className={`relative w-full h-full object-contain transition-transform duration-[4000ms] ease-out ${
+                          isActive ? 'scale-100' : 'scale-105'
+                        }`}
+                      />
+                    </div>
+                  );
+                })}
                 {images.length > 1 && (
                   <>
                     <button

@@ -176,7 +176,7 @@ function UploadPhotos() {
             type="text"
             value={uploaderName}
             onChange={(e) => setUploaderName(e.target.value)}
-            placeholder="e.g. Sarah & James"
+            placeholder="e.g. Kevin and Gabi"
             className="w-full border border-gray-200 px-4 py-3 text-gray-800 focus:outline-none focus:border-gray-400 transition-colors"
             style={{ fontFamily: "'EB Garamond', Georgia, serif", fontSize: '1rem' }}
             disabled={uploading}

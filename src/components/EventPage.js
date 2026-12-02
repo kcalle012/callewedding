@@ -3,6 +3,7 @@ import siteConfig from '../siteConfig';
 import Card from './ui/Card';
 import Button from './ui/Button';
 import Input from './ui/Input';
+import SongSearch from './SongSearch';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:5002';
 
@@ -24,6 +25,10 @@ function EventPage() {
   const [openEvent, setOpenEvent] = useState(null);
   const [rsvp, setRsvp] = useState({});
   const [perform, setPerform] = useState(false);
+
+  // Song Request & Spotify
+  const [selectedSong, setSelectedSong] = useState(null);
+  const [songNote, setSongNote] = useState('');
 
   // Step 5 — submit
   const [loading, setLoading] = useState(false);
@@ -168,6 +173,8 @@ function EventPage() {
           performance: perform,
           countryCode,
           contact,
+          song: selectedSong,
+          songNote,
         }),
       });
       const result = await res.json();
@@ -217,11 +224,48 @@ function EventPage() {
             <h2 className="text-2xl font-semibold text-apple-gray-900 mb-2">
               Thank you for your RSVP!
             </h2>
-            <p className="text-apple-gray-600 mb-2">
+            <p className="text-apple-gray-600 mb-4">
               {attendingNames.length > 0 && (
                 <>We can't wait to celebrate with <strong>{attendingNames.join(', ')}</strong>!</>
               )}
             </p>
+
+            {selectedSong && (
+              <div className="my-6 p-4 bg-apple-gray-50 rounded-2xl border border-apple-gray-200 text-left max-w-md mx-auto">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#1DB954] bg-[#1DB954]/10 px-2 py-0.5 rounded-full">
+                    🎵 Added to Wedding Playlist
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  {selectedSong.albumArt ? (
+                    <img
+                      src={selectedSong.albumArt}
+                      alt={selectedSong.name}
+                      className="w-12 h-12 rounded-lg object-cover flex-shrink-0 shadow-xs"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 bg-apple-gray-100 rounded-lg flex items-center justify-center text-apple-gray-400">
+                      🎶
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-apple-gray-900 truncate">
+                      {selectedSong.name}
+                    </p>
+                    <p className="text-xs text-apple-gray-600 truncate">
+                      {selectedSong.artist}
+                    </p>
+                  </div>
+                </div>
+                {songNote && (
+                  <p className="text-xs text-apple-gray-500 mt-2 italic border-t border-apple-gray-200 pt-2">
+                    &ldquo;{songNote}&rdquo;
+                  </p>
+                )}
+              </div>
+            )}
+
             <p className="text-apple-gray-600">We look forward to celebrating with you.</p>
           </Card>
 
@@ -292,15 +336,25 @@ function EventPage() {
                 Please select at least one guest attending.
               </p>
             )}
-            <Button
-              variant="primary"
-              size="lg"
-              disabled={attendingNames.length === 0}
-              onClick={() => setStep(3)}
-              className="w-full"
-            >
-              Next
-            </Button>
+            <div className="flex gap-3">
+              <Button
+                variant="secondary"
+                size="lg"
+                onClick={() => setStep(1)}
+                className="w-1/3"
+              >
+                Back
+              </Button>
+              <Button
+                variant="primary"
+                size="lg"
+                disabled={attendingNames.length === 0}
+                onClick={() => setStep(3)}
+                className="w-2/3"
+              >
+                Next
+              </Button>
+            </div>
           </Card>
 
         /* ── Step 3: Event selection ── */
@@ -404,7 +458,10 @@ function EventPage() {
                 </Card>
               ))}
             </div>
-            <div className="text-center mt-10">
+            <div className="text-center mt-10 flex justify-center gap-4">
+              <Button variant="secondary" size="lg" onClick={() => setStep(2)}>
+                Back
+              </Button>
               <Button variant="primary" size="lg" onClick={() => setStep(5)}>
                 Next
               </Button>
@@ -445,7 +502,7 @@ function EventPage() {
                 <div className="flex gap-2">
                   <select
                     name="countryCode"
-                    className="px-4 py-3 rounded-xl border border-apple-gray-200 focus:ring-2 focus:ring-apple-blue-500"
+                    className="px-4 py-3 rounded-xl border border-apple-gray-200 focus:ring-2 focus:ring-apple-blue-500 text-sm"
                     required
                   >
                     <option value="+1">+1 (USA)</option>
@@ -463,21 +520,46 @@ function EventPage() {
                 </div>
               </div>
 
+              {/* Spotify Song Request for Wedding Playlist */}
+              <div className="mb-8 pt-6 border-t border-apple-gray-200">
+                <SongSearch
+                  selectedSong={selectedSong}
+                  onSelectSong={setSelectedSong}
+                  onClearSong={() => { setSelectedSong(null); setSongNote(''); }}
+                  songNote={songNote}
+                  onChangeNote={setSongNote}
+                  label="Wedding Playlist Song Request"
+                  subtitle="Search for your first dance song, favorite jam, or a song that means something to you to add to Kevin & Gabriela's wedding playlist!"
+                />
+              </div>
+
               {loading && (
                 <div className="text-center mb-4">
                   <p className="text-apple-blue-600">Submitting your response…</p>
                 </div>
               )}
 
-              <Button
-                type="submit"
-                variant="primary"
-                size="lg"
-                disabled={loading}
-                className="w-full"
-              >
-                Submit RSVP
-              </Button>
+              <div className="flex gap-3">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="lg"
+                  onClick={() => setStep(3)}
+                  disabled={loading}
+                  className="w-1/3"
+                >
+                  Back
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  disabled={loading}
+                  className="w-2/3"
+                >
+                  Submit RSVP
+                </Button>
+              </div>
             </form>
           </Card>
         )}
