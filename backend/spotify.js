@@ -307,9 +307,6 @@ function getAuthorizeUrl(redirectUri, state = 'wedding_invite_auth') {
   const scopes = [
     'playlist-modify-public',
     'playlist-modify-private',
-    'playlist-read-private',
-    'user-read-private',
-    'user-read-email',
   ].join(' ');
 
   const params = new URLSearchParams({
