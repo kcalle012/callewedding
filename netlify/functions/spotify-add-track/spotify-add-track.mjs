@@ -42,6 +42,9 @@ async function getUserAccessToken(clientId, clientSecret, refreshToken) {
   const data = await response.json();
   cachedUserToken = data.access_token;
   userTokenExpiresAt = Date.now() + (data.expires_in * 1000);
+  if (data.refresh_token) {
+    console.log('Spotify rotated the refresh token.');
+  }
   return cachedUserToken;
 }
 
@@ -60,7 +63,11 @@ export default async (request) => {
   const clientId = process.env.SPOTIFY_CLIENT_ID;
   const clientSecret = process.env.SPOTIFY_CLIENT_SECRET;
   const refreshToken = process.env.SPOTIFY_REFRESH_TOKEN;
-  const playlistId = process.env.SPOTIFY_PLAYLIST_ID;
+  let playlistId = process.env.SPOTIFY_PLAYLIST_ID;
+
+  if (playlistId && (playlistId.includes('your_') || playlistId.includes('your-') || playlistId.includes('YOUR_'))) {
+    playlistId = null;
+  }
 
   if (!clientId || !clientSecret || !refreshToken || !playlistId) {
     return new Response(
@@ -86,7 +93,7 @@ export default async (request) => {
 
     const token = await getUserAccessToken(clientId, clientSecret, refreshToken);
 
-    const addRes = await fetch(`${SPOTIFY_API_BASE}/playlists/${playlistId}/tracks`, {
+    let addRes = await fetch(`${SPOTIFY_API_BASE}/playlists/${playlistId}/items`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -96,6 +103,19 @@ export default async (request) => {
         uris: [targetUri],
       }),
     });
+
+    if (!addRes.ok) {
+      addRes = await fetch(`${SPOTIFY_API_BASE}/playlists/${playlistId}/tracks`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          uris: [targetUri],
+        }),
+      });
+    }
 
     if (!addRes.ok) {
       const errText = await addRes.text();

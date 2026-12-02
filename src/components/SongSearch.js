@@ -77,32 +77,31 @@ function SongSearch({
     setHasSearched(true);
 
     try {
-      // Try backend proxy first, fallback to Netlify function
-      let res;
-      try {
-        res = await fetch(`${BACKEND_URL}/spotify/search?q=${encodeURIComponent(searchTerm.trim())}&limit=8`);
-      } catch (backendErr) {
-        // Fallback to Netlify function if backend is unavailable
-        res = await fetch(`/.netlify/functions/spotify-search?q=${encodeURIComponent(searchTerm.trim())}&limit=8`);
+      let res = await fetch(`${BACKEND_URL}/spotify/search?q=${encodeURIComponent(searchTerm.trim())}&limit=8`).catch(() => null);
+
+      if (!res || !res.ok || !res.headers.get('content-type')?.includes('application/json')) {
+        res = await fetch(`/.netlify/functions/spotify-search?q=${encodeURIComponent(searchTerm.trim())}&limit=8`).catch(() => null);
       }
 
-      if (!res.ok) {
-        // If first attempt failed, try netlify function
-        res = await fetch(`/.netlify/functions/spotify-search?q=${encodeURIComponent(searchTerm.trim())}&limit=8`);
+      if (!res || !res.headers.get('content-type')?.includes('application/json')) {
+        setResults([]);
+        setError(`Backend server is not reachable on ${BACKEND_URL}. Please ensure 'node backend/server.js' is running.`);
+        return;
       }
 
       const data = await res.json();
       if (data && data.success && Array.isArray(data.tracks)) {
         setResults(data.tracks);
+        if (data.tracks.length === 0) {
+          setError(`No songs found matching "${searchTerm}".`);
+        }
       } else {
         setResults([]);
-        if (data && data.message) {
-          setError(data.message);
-        }
+        setError(data?.message || 'Could not find tracks.');
       }
     } catch (err) {
-      console.warn('Spotify search failed:', err);
-      setError('Could not complete search. Please check your network or try again.');
+      console.warn('Spotify search error:', err);
+      setError('Search failed. Please ensure the backend server is running.');
     } finally {
       setLoading(false);
     }

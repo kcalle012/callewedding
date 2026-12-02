@@ -16,6 +16,7 @@ const Registry = lazy(() => import('./components/Registry'));
 const Travel = lazy(() => import('./components/Travel'));
 const FAQ = lazy(() => import('./components/FAQ'));
 const Timeline = lazy(() => import('./components/Timeline'));
+const SpotifyTest = lazy(() => import('./components/SpotifyTest'));
 
 // Scroll to top on every route change
 function ScrollToTop() {
@@ -46,6 +47,7 @@ const routeMap = {
   travel: { path: '/travel', Component: Travel },
   faq: { path: '/faq', Component: FAQ },
   timeline: { path: '/timeline', Component: Timeline },
+  spotifyTest: { path: '/spotify-test', Component: SpotifyTest },
 };
 
 const PASSWORD = process.env.REACT_APP_PASSWORD;

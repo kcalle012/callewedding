@@ -416,6 +416,11 @@ app.get('/spotify/callback', async (req, res) => {
     const redirectUri = process.env.SPOTIFY_REDIRECT_URI || `${protocol}://${host}/spotify/callback`;
     const tokens = await spotify.exchangeCodeForTokens(code, redirectUri);
 
+    if (tokens.refresh_token) {
+      spotify.setRefreshToken(tokens.refresh_token);
+      console.log('Spotify refresh token successfully loaded into runtime!');
+    }
+
     res.send(`
       <!DOCTYPE html>
       <html>

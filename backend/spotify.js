@@ -14,15 +14,33 @@ let cachedUserToken = null;
 let userTokenExpiresAt = 0;
 
 let dynamicPlaylistId = null;
+let dynamicRefreshToken = null;
+
+/**
+ * Set active refresh token in runtime
+ */
+function setRefreshToken(token) {
+  if (token) {
+    dynamicRefreshToken = token.trim().replace(/^["']|["']$/g, '');
+    process.env.SPOTIFY_REFRESH_TOKEN = dynamicRefreshToken;
+    cachedUserToken = null;
+    userTokenExpiresAt = 0;
+  }
+}
 
 /**
  * Get Spotify Client ID & Secret from environment
  */
 function getCredentials() {
-  const clientId = process.env.SPOTIFY_CLIENT_ID;
-  const clientSecret = process.env.SPOTIFY_CLIENT_SECRET;
-  const refreshToken = process.env.SPOTIFY_REFRESH_TOKEN;
-  const playlistId = process.env.SPOTIFY_PLAYLIST_ID || dynamicPlaylistId;
+  const clientId = (process.env.SPOTIFY_CLIENT_ID || '').trim().replace(/^["']|["']$/g, '');
+  const clientSecret = (process.env.SPOTIFY_CLIENT_SECRET || '').trim().replace(/^["']|["']$/g, '');
+  const refreshToken = (dynamicRefreshToken || process.env.SPOTIFY_REFRESH_TOKEN || '').trim().replace(/^["']|["']$/g, '');
+  let playlistId = (process.env.SPOTIFY_PLAYLIST_ID || dynamicPlaylistId || '').trim().replace(/^["']|["']$/g, '');
+
+  // Ignore placeholder playlist IDs
+  if (playlistId.includes('your_') || playlistId.includes('your-') || playlistId.includes('YOUR_')) {
+    playlistId = dynamicPlaylistId || '';
+  }
 
   return { clientId, clientSecret, refreshToken, playlistId };
 }
@@ -112,6 +130,12 @@ async function getUserAccessToken() {
   cachedUserToken = data.access_token;
   userTokenExpiresAt = Date.now() + (data.expires_in * 1000);
 
+  // Handle Token Rotation if Spotify issues a new refresh token
+  if (data.refresh_token) {
+    setRefreshToken(data.refresh_token);
+    console.log('Spotify rotated the refresh token — updated active token.');
+  }
+
   return cachedUserToken;
 }
 
@@ -175,8 +199,8 @@ async function createPlaylist(name = "Kevin & Gabriela's Wedding Playlist", desc
   const meData = await meRes.json();
   const userId = meData.id;
 
-  // Create playlist
-  const createRes = await fetch(`${SPOTIFY_API_BASE}/users/${userId}/playlists`, {
+  // Try creating playlist via /me/playlists or /users/{userId}/playlists
+  let createRes = await fetch(`${SPOTIFY_API_BASE}/me/playlists`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
@@ -188,6 +212,21 @@ async function createPlaylist(name = "Kevin & Gabriela's Wedding Playlist", desc
       public: isPublic,
     }),
   });
+
+  if (!createRes.ok && userId) {
+    createRes = await fetch(`${SPOTIFY_API_BASE}/users/${userId}/playlists`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name,
+        description,
+        public: isPublic,
+      }),
+    });
+  }
 
   if (!createRes.ok) {
     const errText = await createRes.text();
@@ -230,7 +269,8 @@ async function addTrackToPlaylist(trackUriOrId) {
 
   const token = await getUserAccessToken();
 
-  const response = await fetch(`${SPOTIFY_API_BASE}/playlists/${targetPlaylistId}/tracks`, {
+  // Try /items first (new Spotify API format), fallback to /tracks
+  let response = await fetch(`${SPOTIFY_API_BASE}/playlists/${targetPlaylistId}/items`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
@@ -240,6 +280,37 @@ async function addTrackToPlaylist(trackUriOrId) {
       uris: [uri],
     }),
   });
+
+  if (!response.ok) {
+    response = await fetch(`${SPOTIFY_API_BASE}/playlists/${targetPlaylistId}/tracks`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        uris: [uri],
+      }),
+    });
+  }
+
+  // If 403 or 404 on configured playlist (e.g. not owned or invalid ID), create a new playlist under this account
+  if (response.status === 403 || response.status === 404) {
+    console.warn(`Playlist ${targetPlaylistId} returned ${response.status}. Creating a new wedding playlist owned by this user...`);
+    const created = await createPlaylist();
+    targetPlaylistId = created.id;
+
+    response = await fetch(`${SPOTIFY_API_BASE}/playlists/${targetPlaylistId}/items`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        uris: [uri],
+      }),
+    });
+  }
 
   if (!response.ok) {
     const errText = await response.text();
@@ -349,6 +420,7 @@ async function exchangeCodeForTokens(code, redirectUri) {
 
 module.exports = {
   getCredentials,
+  setRefreshToken,
   getClientCredentialsToken,
   getUserAccessToken,
   searchTracks,
