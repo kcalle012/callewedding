@@ -94,7 +94,7 @@ const siteConfig = {
     partner2Story: {
       name: "Gabriela's Story",
       image: "/IMG_4146.jpg", // Replace with your photo
-      story: `Gabriela was born in Newark, NJ and was rasied mostly in Newarl. Her family consists of her father (Cesar Herrera),
+      story: `Gabriela was born in Newark, NJ and was rasied mostly in Newark. Her family consists of her father (Cesar Herrera),
           her mother (Ruth Herrera), her brothers (Cesar "Jr" Herrera and Daniel Herrera), and her sister (Adriana Herrera)`,
     },  
     howWeMet: {
@@ -125,19 +125,24 @@ const siteConfig = {
     },
     milestones: [
       {
-        date: "2020-01-15",
-        title: "First Date",
-        description: "Our first date at the coffee shop",
+        date: "2016-12-25",
+        title: "Made it official!",
+        description: "We made our relationship official at Disney in Florida!",
       },
       {
-        date: "2021-06-20",
-        title: "Moved In Together",
-        description: "Started our life together",
-      },
-      {
-        date: "2023-12-25",
+        date: "2025-11-08",
         title: "Engagement",
-        description: "He said yes!",
+        description: "She said yes!",
+      },
+      {
+        date: "2026-01-13",
+        title: "Graduated college!",
+        description: "We were both fortunate to share our graduation on the same day!",
+      },
+      {
+        date: "2027-06-19",
+        title: "Marriage",
+        description: "We hope to share this very special day with you!",
       },
     ],
     backgroundImage: "/images/homage_page_background.png",
