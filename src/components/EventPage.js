@@ -24,7 +24,6 @@ function EventPage() {
   // Step 3 — event selection
   const [openEvent, setOpenEvent] = useState(null);
   const [rsvp, setRsvp] = useState({});
-  const [perform, setPerform] = useState(false);
 
   // Song Request & Spotify
   const [selectedSong, setSelectedSong] = useState(null);
@@ -138,13 +137,13 @@ function EventPage() {
   // Step 3: event accordion
   const toggleEvent = (eventId) => setOpenEvent(openEvent === eventId ? null : eventId);
   const handleRsvpChange = (eventId) => setRsvp({ ...rsvp, [eventId]: !rsvp[eventId] });
-  const handlePerformClick = () => {
-    setPerform(!perform);
-    alert(!perform
-      ? "Fantastic! Can't wait to see your moves on the big night!"
-      : "Changed your mind? No worries, you're still part of the fun!"
-    );
-  };
+  const attendingMass = !!rsvp[1];
+  const attendingReception = !!rsvp[2];
+  const attendanceText =
+    attendingMass && attendingReception ? 'I/We will be attending the Mass and reception'
+    : attendingMass ? 'I/We will be attending the Mass'
+    : attendingReception ? 'I/We will be attending the reception'
+    : '';
 
   // Step 5: final submit
   const handleFormSubmit = async (e) => {
@@ -170,7 +169,6 @@ function EventPage() {
             .filter(([, v]) => v)
             .map(([id]) => events.find((ev) => ev.id === Number(id))?.name)
             .filter(Boolean),
-          performance: perform,
           countryCode,
           contact,
           song: selectedSong,
@@ -394,24 +392,14 @@ function EventPage() {
                           />
                         </div>
                       )}
-                      <div className="flex flex-wrap gap-3">
-                        <Button
-                          variant={rsvp[event.id] ? 'primary' : 'secondary'}
-                          onClick={() => handleRsvpChange(event.id)}
-                          size="sm"
-                        >
-                          {rsvp[event.id] ? '✓ Attending' : 'I will attend'}
-                        </Button>
-                        {event.id === 2 && (
-                          <Button
-                            variant={perform ? 'primary' : 'secondary'}
-                            onClick={handlePerformClick}
-                            size="sm"
-                          >
-                            {perform ? '🎤 Stage is mine!' : 'I want to take the stage!'}
-                          </Button>
-                        )}
-                      </div>
+                      <Button
+                        variant={rsvp[event.id] ? 'primary' : 'secondary'}
+                        onClick={() => handleRsvpChange(event.id)}
+                        size="sm"
+                        className="w-full"
+                      >
+                        {rsvp[event.id] ? '✓ Attending' : 'I will attend'}
+                      </Button>
 
                       {/* Add to Calendar */}
                       <div className="mt-4 pt-4 border-t border-apple-gray-200">
@@ -458,13 +446,18 @@ function EventPage() {
                 </Card>
               ))}
             </div>
-            <div className="text-center mt-10 flex justify-center gap-4">
-              <Button variant="secondary" size="lg" onClick={() => setStep(2)}>
-                Back
-              </Button>
-              <Button variant="primary" size="lg" onClick={() => setStep(5)}>
-                Next
-              </Button>
+            <div className="text-center mt-10">
+              {attendanceText && (
+                <p className="text-apple-gray-700 font-medium mb-4">{attendanceText}</p>
+              )}
+              <div className="flex justify-center gap-4">
+                <Button variant="secondary" size="lg" onClick={() => setStep(2)}>
+                  Back
+                </Button>
+                <Button variant="primary" size="lg" onClick={() => setStep(5)}>
+                  Next
+                </Button>
+              </div>
             </div>
           </>
 

@@ -27,7 +27,6 @@ function Navbar() {
       travel: '/travel',
       faq: '/faq',
       timeline: '/timeline',
-      spotifyTest: '/spotify-test',
     };
     return Object.entries(siteConfig.features)
       .filter(([key, f]) => f.enabled && key !== 'homepage' && routes[key])

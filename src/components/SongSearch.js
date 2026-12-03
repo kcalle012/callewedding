@@ -15,8 +15,8 @@ function SongSearch({
   songNote = '',
   onChangeNote = () => {},
   className = '',
-  label = 'Dedicate a Song for the Wedding Playlist',
-  subtitle = 'Search for a special first dance song, celebration anthem, or a song that means something to you.',
+  label = '* If you are married * what was your first dance song? If you are in a couple what is one song that means something to you and your partner? Let us know!',
+  subtitle = 'Search for a special first dance song, celebration anthem, or a song that means something to you and your partner.',
 }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -220,7 +220,7 @@ function SongSearch({
               type="text"
               value={songNote}
               onChange={(e) => onChangeNote(e.target.value)}
-              placeholder="e.g. Dedicated to Kevin & Gabriela, first dance request, or road trip memory!"
+              placeholder="e.g. This is Ruth and Cesar's first dance song"
               className="w-full text-xs px-3 py-2 bg-apple-gray-50 border border-apple-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-apple-blue-500 transition-all"
             />
           </div>

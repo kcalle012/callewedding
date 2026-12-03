@@ -36,7 +36,6 @@ const siteConfig = {
     travel: { enabled: false, label: "Travel & Accommodation" },
     faq: { enabled: true, label: "FAQ" },
     timeline: { enabled: true, label: "Timeline" },
-    spotifyTest: { enabled: true, label: "🎵 Spotify Test" },
   },
 
   // ============================================
