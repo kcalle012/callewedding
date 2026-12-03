@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import siteConfig from '../siteConfig';
+import { useLanguage } from '../i18n/LanguageContext';
 import Accordion from './ui/Accordion';
 import Input from './ui/Input';
 
 function FAQ() {
+  const { siteConfig, t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const questions = siteConfig.faq?.questions || [];
 
@@ -30,7 +31,7 @@ function FAQ() {
           <div className="max-w-2xl mx-auto mb-8">
             <Input
               type="text"
-              placeholder="Search questions..."
+              placeholder={t('faq.search')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full"
@@ -51,11 +52,11 @@ function FAQ() {
           </div>
         ) : questions.length === 0 ? (
           <div className="text-center py-20">
-            <p className="text-apple-gray-500 text-lg">FAQ information coming soon!</p>
+            <p className="text-apple-gray-500 text-lg">{t('faq.soon')}</p>
           </div>
         ) : (
           <div className="text-center py-20">
-            <p className="text-apple-gray-500 text-lg">No questions found matching your search.</p>
+            <p className="text-apple-gray-500 text-lg">{t('faq.noMatch')}</p>
           </div>
         )}
       </div>

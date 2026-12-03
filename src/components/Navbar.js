@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import siteConfig from '../siteConfig';
+import { useLanguage } from '../i18n/LanguageContext';
+import LanguageToggle from './LanguageToggle';
 
 function Navbar() {
+  const { siteConfig } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -94,6 +96,7 @@ function Navbar() {
                 {link.label}
               </Link>
             ))}
+            <LanguageToggle className={scrolled ? 'text-gray-700' : 'text-white'} />
           </div>
 
           {/* Mobile hamburger */}
@@ -130,6 +133,9 @@ function Navbar() {
               {link.label}
             </Link>
           ))}
+          <div className={`py-3 px-2 ${scrolled ? 'text-gray-700' : 'text-white'}`}>
+            <LanguageToggle />
+          </div>
         </div>
       )}
     </nav>

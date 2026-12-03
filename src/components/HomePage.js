@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import siteConfig from '../siteConfig';
+import { useLanguage } from '../i18n/LanguageContext';
 import Countdown from './ui/Countdown';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import EventAvailableIcon from '@mui/icons-material/EventAvailable';
@@ -43,6 +43,7 @@ function HeartOverlay() {
 }
 
 function HomePage() {
+  const { siteConfig, t, locale } = useLanguage();
   const getQuickNavCards = () => {
     const routes = {
       ourStory:     { path: '/our-story',      icon: <AutoStoriesIcon fontSize="large" /> },
@@ -66,7 +67,7 @@ function HomePage() {
 
   // Format wedding date nicely e.g. "22 February 2025"
   const weddingDateFormatted = siteConfig.wedding?.date
-    ? new Date(siteConfig.wedding.date).toLocaleDateString('en-US', {
+    ? new Date(siteConfig.wedding.date).toLocaleDateString(locale, {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
@@ -101,7 +102,7 @@ function HomePage() {
               textTransform: 'uppercase',
             }}
           >
-            We&rsquo;re Getting Married
+            {t('home.gettingMarried')}
           </p>
 
           {/* "Save Our Date" — large cursive */}
@@ -115,7 +116,7 @@ function HomePage() {
               letterSpacing: '0.02em',
             }}
           >
-            Save Our Date
+            {t('home.saveDate')}
           </h1>
 
           {/* Wedding date */}
@@ -139,7 +140,7 @@ function HomePage() {
               className="px-10 py-3 border border-white text-white text-sm tracking-widest uppercase hover:bg-white hover:text-gray-900 transition-all duration-300"
               style={{ fontFamily: "'EB Garamond', Georgia, serif", letterSpacing: '0.2em' }}
             >
-              RSVP
+              {t('home.rsvp')}
             </button>
           </Link>
         </div>
@@ -155,7 +156,7 @@ function HomePage() {
         <button
           onClick={() => document.getElementById('below-hero')?.scrollIntoView({ behavior: 'smooth' })}
           className="absolute bottom-5 left-1/2 -translate-x-1/2 animate-bounce cursor-pointer bg-transparent border-0 p-0"
-          aria-label="Scroll down"
+          aria-label={t('home.scrollDown')}
         >
           <svg className="w-5 h-5 text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
@@ -171,7 +172,7 @@ function HomePage() {
               className="text-gray-400 tracking-widest uppercase text-xs mb-3"
               style={{ letterSpacing: '0.25em' }}
             >
-              Join Us
+              {t('home.joinUs')}
             </p>
             <h2
               className="text-gray-800"
@@ -182,7 +183,7 @@ function HomePage() {
                 fontStyle: 'italic',
               }}
             >
-              Explore Our Wedding
+              {t('home.exploreWedding')}
             </h2>
             <div className="mx-auto mt-4 w-12 border-t border-gray-300" />
           </div>
@@ -202,7 +203,7 @@ function HomePage() {
                   >
                     {card.label}
                   </h3>
-                  <p className="text-gray-400 text-sm tracking-wide">Explore →</p>
+                  <p className="text-gray-400 text-sm tracking-wide">{t('home.explore')}</p>
                 </div>
               </Link>
             ))}

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import siteConfig from '../siteConfig';
+import { useLanguage } from '../i18n/LanguageContext';
 import Modal from './ui/Modal';
 
 function PhotoGallery() {
+  const { siteConfig, t, locale } = useLanguage();
   const [selectedPhoto, setSelectedPhoto] = useState(null);
   const [filter, setFilter] = useState('all');
   const [photos, setPhotos] = useState([]);
@@ -21,7 +22,7 @@ function PhotoGallery() {
         const staticPhotos = (siteConfig.photoGallery?.staticPhotos || []).map((url, idx) => ({
           id: `static-${idx}`,
           url: url,
-          caption: `Photo ${idx + 1}`,
+          caption: t('gallery.photo', { n: idx + 1 }),
           date: new Date().toISOString(),
           category: 'static',
         }));
@@ -31,7 +32,7 @@ function PhotoGallery() {
         const memoryPhotos = (siteConfig.ourStory?.memories?.images || []).map((img, idx) => ({
           id: `memory-${idx}`,
           url: img,
-          caption: `Memory ${idx + 1}`,
+          caption: t('gallery.memory', { n: idx + 1 }),
           category: 'memories',
         }));
         allPhotos.push(...memoryPhotos);
@@ -57,14 +58,14 @@ function PhotoGallery() {
         setPhotos(allPhotos);
       } catch (err) {
         console.error('Error loading photos:', err);
-        setError('Failed to load photos. Please try again later.');
+        setError(t('gallery.loadFail'));
       } finally {
         setLoading(false);
       }
     };
 
     loadPhotos();
-  }, []);
+  }, [siteConfig, t]);
 
   const filteredPhotos = filter === 'all' 
     ? photos 
@@ -98,7 +99,9 @@ function PhotoGallery() {
                     : 'bg-white text-apple-gray-700 hover:bg-apple-gray-100 shadow-apple'
                 }`}
               >
-                {category.charAt(0).toUpperCase() + category.slice(1)}
+                {t(`gallery.cat.${category}`) !== `gallery.cat.${category}`
+                  ? t(`gallery.cat.${category}`)
+                  : category.charAt(0).toUpperCase() + category.slice(1)}
               </button>
             ))}
           </div>
@@ -108,7 +111,7 @@ function PhotoGallery() {
         {loading && (
           <div className="text-center py-20">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-apple-gray-900 mx-auto mb-4"></div>
-            <p className="text-apple-gray-600">Loading photos...</p>
+            <p className="text-apple-gray-600">{t('gallery.loading')}</p>
           </div>
         )}
 
@@ -120,7 +123,7 @@ function PhotoGallery() {
               onClick={() => window.location.reload()}
               className="px-4 py-2 bg-apple-gray-900 text-white rounded-full hover:bg-apple-gray-800 transition-colors"
             >
-              Retry
+              {t('gallery.retry')}
             </button>
           </div>
         )}
@@ -136,7 +139,7 @@ function PhotoGallery() {
               >
                 <img
                   src={photo.thumbnailUrl || photo.url}
-                  alt={photo.caption || `Photo ${index + 1}`}
+                  alt={photo.caption || t('gallery.photo', { n: index + 1 })}
                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
                   loading="lazy"
                   onError={(e) => {
@@ -168,11 +171,11 @@ function PhotoGallery() {
         {/* Empty State */}
         {!loading && !error && filteredPhotos.length === 0 && (
           <div className="text-center py-20">
-            <p className="text-apple-gray-500 text-lg">No photos available yet.</p>
+            <p className="text-apple-gray-500 text-lg">{t('gallery.none')}</p>
             <p className="text-apple-gray-400 mt-2">
               {siteConfig.photoGallery?.showUploadedPhotos
-                ? 'Upload photos to see them here!'
-                : 'Check back soon for updates!'}
+                ? t('gallery.uploadHint')
+                : t('gallery.checkBack')}
             </p>
           </div>
         )}
@@ -183,7 +186,7 @@ function PhotoGallery() {
             <div className="p-6">
               <img
                 src={selectedPhoto.downloadUrl || selectedPhoto.url}
-                alt={selectedPhoto.caption || 'Photo'}
+                alt={selectedPhoto.caption || t('gallery.photo', { n: '' }).trim()}
                 className="w-full h-auto rounded-lg mb-4 max-h-[70vh] object-contain mx-auto"
                 onError={(e) => {
                   // Fallback to thumbnail if main image fails
@@ -206,7 +209,7 @@ function PhotoGallery() {
               )}
               {selectedPhoto.date && (
                 <p className="text-apple-gray-500 text-sm text-center mb-4">
-                  {new Date(selectedPhoto.date).toLocaleDateString()}
+                  {new Date(selectedPhoto.date).toLocaleDateString(locale)}
                 </p>
               )}
               {siteConfig.photoGallery?.enableDownload && (
@@ -218,7 +221,7 @@ function PhotoGallery() {
                     rel="noopener noreferrer"
                     className="inline-block px-6 py-2 bg-apple-gray-900 text-white rounded-full hover:bg-apple-gray-800 transition-colors"
                   >
-                    Download Photo
+                    {t('gallery.download')}
                   </a>
                 </div>
               )}

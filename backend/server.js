@@ -222,6 +222,10 @@ app.post('/rsvp/submit', async (req, res) => {
     return res.status(400).json({ success: false, message: 'Invalid payload.' });
   }
 
+  if (song && !(songNote || '').trim()) {
+    return res.status(400).json({ success: false, message: 'A note is required when selecting a song.' });
+  }
+
   let spotifyAdded = false;
   let spotifyError = null;
 
@@ -243,10 +247,16 @@ app.post('/rsvp/submit', async (req, res) => {
       ? `${song.name} - ${song.artist}${songNote ? ` (Note: ${songNote})` : ''}${song.externalUrl ? ` [${song.externalUrl}]` : ''}`
       : '';
 
+    // Who/which couple requested the song (guest names on this RSVP, plus email)
+    const requesterNames = (attending.length ? attending : declined).join(', ');
+    const songRequestedBy = song
+      ? `${requesterNames ? `${requesterNames} ` : ''}(${email})`.trim()
+      : '';
+
     // Read all existing rows to find if this email already has an entry
     const existing = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: 'RSVPs!A:H',
+      range: 'RSVPs!A:I',
     });
 
     const rows = existing.data.values || [];
@@ -264,6 +274,7 @@ app.post('/rsvp/submit', async (req, res) => {
       performance ? 'Yes' : 'No',
       contact ? `${countryCode || ''} ${contact}`.trim() : '',
       songSummary,
+      songRequestedBy,
     ];
 
     if (existingRowIndex !== -1) {
@@ -271,7 +282,7 @@ app.post('/rsvp/submit', async (req, res) => {
       const sheetRow = existingRowIndex + 1;
       await sheets.spreadsheets.values.update({
         spreadsheetId: SPREADSHEET_ID,
-        range: `RSVPs!A${sheetRow}:H${sheetRow}`,
+        range: `RSVPs!A${sheetRow}:I${sheetRow}`,
         valueInputOption: 'USER_ENTERED',
         requestBody: { values: [newRow] },
       });
@@ -279,7 +290,7 @@ app.post('/rsvp/submit', async (req, res) => {
       // No existing entry — append a new row
       await sheets.spreadsheets.values.append({
         spreadsheetId: SPREADSHEET_ID,
-        range: 'RSVPs!A:H',
+        range: 'RSVPs!A:I',
         valueInputOption: 'USER_ENTERED',
         requestBody: { values: [newRow] },
       });

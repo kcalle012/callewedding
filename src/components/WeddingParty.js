@@ -1,8 +1,9 @@
 import React from 'react';
-import siteConfig from '../siteConfig';
+import { useLanguage } from '../i18n/LanguageContext';
 import Card from './ui/Card';
 
 function WeddingParty() {
+  const { siteConfig, t } = useLanguage();
   const { bridesmaids = [], groomsmen = [] } = siteConfig.weddingParty || {};
 
   return (
@@ -22,7 +23,7 @@ function WeddingParty() {
         {bridesmaids.length > 0 && (
           <div className="mb-20">
             <h2 className="text-3xl font-semibold text-apple-gray-900 mb-8 text-center">
-              Bridesmaids
+              {t('party.bridesmaids')}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {bridesmaids.map((person, index) => (
@@ -51,7 +52,7 @@ function WeddingParty() {
         {groomsmen.length > 0 && (
           <div>
             <h2 className="text-3xl font-semibold text-apple-gray-900 mb-8 text-center">
-              Groomsmen
+              {t('party.groomsmen')}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {groomsmen.map((person, index) => (
@@ -78,7 +79,7 @@ function WeddingParty() {
 
         {bridesmaids.length === 0 && groomsmen.length === 0 && (
           <div className="text-center py-20">
-            <p className="text-apple-gray-500 text-lg">Wedding party information coming soon!</p>
+            <p className="text-apple-gray-500 text-lg">{t('party.soon')}</p>
           </div>
         )}
       </div>

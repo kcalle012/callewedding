@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import siteConfig from '../siteConfig';
+import { useLanguage } from '../i18n/LanguageContext';
 import Card from './ui/Card';
 import TimelineComponent from './ui/Timeline';
 
 function OurStory() {
+  const { siteConfig, t } = useLanguage();
   const images = siteConfig.ourStory?.memories?.images || [];
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const { howWeMet, proposal, milestones = [] } = siteConfig.ourStory || {};
@@ -32,10 +33,10 @@ function OurStory() {
         {/* Header */}
         <div className="text-center mb-16">
           <h1 className="page-header-title">
-            Our Story
+            {t('story.title')}
           </h1>
           <p className="text-lg text-apple-gray-600 max-w-2xl mx-auto">
-            The journey that brought us together
+            {t('story.subtitle')}
           </p>
         </div>
 
@@ -109,7 +110,7 @@ function OurStory() {
                 <div className="mb-6 max-w-2xl mx-auto">
                   <img
                     src={proposal.image}
-                    alt="Proposal"
+                    alt={t('story.proposalAlt')}
                     className="w-full rounded-xl shadow-apple"
                   />
                 </div>
@@ -125,7 +126,7 @@ function OurStory() {
         {milestones.length > 0 && (
           <div className="mb-20">
             <h2 className="text-3xl font-semibold text-apple-gray-900 mb-8 text-center">
-              Our Journey
+              {t('story.journey')}
             </h2>
             <div className="max-w-4xl mx-auto">
               <TimelineComponent
@@ -168,7 +169,7 @@ function OurStory() {
                       />
                       <img
                         src={src}
-                        alt={`Memory ${index + 1}`}
+                        alt={t('story.memory', { n: index + 1 })}
                         className={`relative w-full h-full object-contain transition-transform duration-[4000ms] ease-out ${
                           isActive ? 'scale-100' : 'scale-105'
                         }`}
@@ -181,7 +182,7 @@ function OurStory() {
                     <button
                       onClick={goToPreviousImage}
                       className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 backdrop-blur-sm rounded-full p-3 hover:bg-white transition-colors shadow-apple"
-                      aria-label="Previous image"
+                      aria-label={t('story.prevImage')}
                     >
                       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -190,7 +191,7 @@ function OurStory() {
                     <button
                       onClick={goToNextImage}
                       className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 backdrop-blur-sm rounded-full p-3 hover:bg-white transition-colors shadow-apple"
-                      aria-label="Next image"
+                      aria-label={t('story.nextImage')}
                     >
                       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -206,7 +207,7 @@ function OurStory() {
                               ? 'w-8 bg-white'
                               : 'w-2 bg-white/50 hover:bg-white/75'
                           }`}
-                          aria-label={`Go to image ${index + 1}`}
+                          aria-label={t('story.goToImage', { n: index + 1 })}
                         />
                       ))}
                     </div>

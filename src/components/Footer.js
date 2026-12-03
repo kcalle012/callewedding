@@ -1,7 +1,8 @@
 import React from 'react';
-import siteConfig from '../siteConfig';
+import { useLanguage } from '../i18n/LanguageContext';
 
 function Footer() {
+  const { siteConfig, t } = useLanguage();
   const { tagline, contactEmail, socialMedia } = siteConfig.footer || {};
 
   return (
@@ -51,7 +52,7 @@ function Footer() {
                 href={`mailto:${contactEmail}`}
                 className="text-apple-gray-400 hover:text-white transition-colors text-sm"
               >
-                Contact
+                {t('footer.contact')}
               </a>
             )}
           </div>

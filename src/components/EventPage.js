@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import siteConfig from '../siteConfig';
+import { useLanguage } from '../i18n/LanguageContext';
+import enSiteConfig from '../siteConfig';
 import Card from './ui/Card';
 import Button from './ui/Button';
 import Input from './ui/Input';
@@ -10,6 +11,7 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:5002'
 // Steps: 1=email lookup, 2=guest selection, 3=event selection, 5=details+submit
 
 function EventPage() {
+  const { siteConfig, t, locale } = useLanguage();
   const [step, setStep] = useState(1);
 
   // Step 1 — email lookup
@@ -56,7 +58,7 @@ function EventPage() {
       action: 'TEMPLATE',
       text: event.name,
       dates: `${formatICSDate(startDate)}/${formatICSDate(endDate)}`,
-      details: `${event.description || ''}\n\nVenue: ${event.venue}\nDress Code: ${event.dressCode || 'Not specified'}`,
+      details: `${event.description || ''}\n\n${t('rsvp.venue')}: ${event.venue}\n${t('rsvp.dressCode')}: ${event.dressCode || t('rsvp.notSpecified')}`,
       location: event.venue,
     });
     return `https://calendar.google.com/calendar/render?${params.toString()}`;
@@ -69,7 +71,7 @@ function EventPage() {
       subject: event.name,
       startdt: startDate.toISOString(),
       enddt: endDate.toISOString(),
-      body: `${event.description || ''}\n\nVenue: ${event.venue}\nDress Code: ${event.dressCode || 'Not specified'}`,
+      body: `${event.description || ''}\n\n${t('rsvp.venue')}: ${event.venue}\n${t('rsvp.dressCode')}: ${event.dressCode || t('rsvp.notSpecified')}`,
       location: event.venue,
     });
     return `https://outlook.live.com/calendar/0/deeplink/compose?${params.toString()}`;
@@ -84,7 +86,7 @@ function EventPage() {
       `DTSTART:${formatICSDate(startDate)}`,
       `DTEND:${formatICSDate(endDate)}`,
       `SUMMARY:${event.name}`,
-      `DESCRIPTION:${event.description || ''}\\n\\nVenue: ${event.venue}\\nDress Code: ${event.dressCode || 'Not specified'}`,
+      `DESCRIPTION:${event.description || ''}\\n\\n${t('rsvp.venue')}: ${event.venue}\\n${t('rsvp.dressCode')}: ${event.dressCode || t('rsvp.notSpecified')}`,
       `LOCATION:${event.venue}`,
       'END:VEVENT', 'END:VCALENDAR',
     ].join('\r\n');
@@ -110,7 +112,7 @@ function EventPage() {
       );
       const data = await res.json();
       if (!res.ok || !data.success) {
-        setLookupError(data.message || 'Email not found on the guest list.');
+        setLookupError(data.message || t('rsvp.notFound'));
         return;
       }
       // Initialise all names as selected (attending) by default
@@ -120,7 +122,7 @@ function EventPage() {
       setSelectedNames(initial);
       setStep(2);
     } catch (err) {
-      setLookupError('Could not reach the server. Please try again.');
+      setLookupError(t('rsvp.unreachable'));
     } finally {
       setLookupLoading(false);
     }
@@ -140,9 +142,9 @@ function EventPage() {
   const attendingMass = !!rsvp[1];
   const attendingReception = !!rsvp[2];
   const attendanceText =
-    attendingMass && attendingReception ? 'I/We will be attending the Mass and reception'
-    : attendingMass ? 'I/We will be attending the Mass'
-    : attendingReception ? 'I/We will be attending the reception'
+    attendingMass && attendingReception ? t('rsvp.attendMassReception')
+    : attendingMass ? t('rsvp.attendMass')
+    : attendingReception ? t('rsvp.attendReception')
     : '';
 
   // Step 5: final submit
@@ -152,7 +154,7 @@ function EventPage() {
     const contact = e.target.contact.value.trim();
 
     if (!countryCode || !contact) {
-      alert('Please fill in all required fields.');
+      alert(t('rsvp.fillRequired'));
       return;
     }
 
@@ -167,7 +169,8 @@ function EventPage() {
           declined: declinedNames,
           events: Object.entries(rsvp)
             .filter(([, v]) => v)
-            .map(([id]) => events.find((ev) => ev.id === Number(id))?.name)
+            // Always send the English event name so backend data stays consistent
+            .map(([id]) => enSiteConfig.events.events.find((ev) => ev.id === Number(id))?.name)
             .filter(Boolean),
           countryCode,
           contact,
@@ -179,10 +182,10 @@ function EventPage() {
       if (res.ok && result.success) {
         setFormSubmitted(true);
       } else {
-        alert(`Something went wrong: ${result.message || 'Unknown error'}`);
+        alert(t('rsvp.submitFail', { msg: result.message || t('rsvp.unknownError') }));
       }
     } catch (err) {
-      alert(`Could not reach the server. Please try again.\nError: ${err.message}`);
+      alert(t('rsvp.submitUnreachable', { msg: err.message }));
     } finally {
       setLoading(false);
     }
@@ -202,8 +205,8 @@ function EventPage() {
             <button
               onClick={() => window.print()}
               className="no-print px-3 py-2 text-apple-gray-600 hover:text-apple-gray-900 transition-colors"
-              aria-label="Print page"
-              title="Print events"
+              aria-label={t('rsvp.printAria')}
+              title={t('rsvp.print')}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -220,19 +223,17 @@ function EventPage() {
           <Card className="p-8 text-center max-w-2xl mx-auto">
             <div className="text-6xl mb-4">🎉</div>
             <h2 className="text-2xl font-semibold text-apple-gray-900 mb-2">
-              Thank you for your RSVP!
+              {t('rsvp.thanks')}
             </h2>
             <p className="text-apple-gray-600 mb-4">
-              {attendingNames.length > 0 && (
-                <>We can't wait to celebrate with <strong>{attendingNames.join(', ')}</strong>!</>
-              )}
+              {attendingNames.length > 0 && t('rsvp.cantWait', { names: attendingNames.join(', ') })}
             </p>
 
             {selectedSong && (
               <div className="my-6 p-4 bg-apple-gray-50 rounded-2xl border border-apple-gray-200 text-left max-w-md mx-auto">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-[#1DB954] bg-[#1DB954]/10 px-2 py-0.5 rounded-full">
-                    🎵 Added to Wedding Playlist
+                    🎵 {t('rsvp.playlistAdded')}
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
@@ -264,22 +265,22 @@ function EventPage() {
               </div>
             )}
 
-            <p className="text-apple-gray-600">We look forward to celebrating with you.</p>
+            <p className="text-apple-gray-600">{t('rsvp.lookForward')}</p>
           </Card>
 
         /* ── Step 1: Email lookup ── */
         ) : step === 1 ? (
           <Card className="max-w-md mx-auto p-8">
             <h3 className="text-2xl font-semibold text-apple-gray-900 mb-2 text-center">
-              Let's find your invitation
+              {t('rsvp.findInvite')}
             </h3>
             <p className="text-sm text-apple-gray-600 mb-6 text-center">
-              Enter the email address your invitation was sent to.
+              {t('rsvp.enterEmail')}
             </p>
             <form onSubmit={handleEmailLookup} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-apple-gray-700 mb-2">
-                  Email Address
+                  {t('rsvp.email')}
                 </label>
                 <Input
                   type="email"
@@ -299,7 +300,7 @@ function EventPage() {
                 disabled={lookupLoading}
                 className="w-full"
               >
-                {lookupLoading ? 'Looking up…' : 'Find My Invitation'}
+                {lookupLoading ? t('rsvp.lookingUp') : t('rsvp.findMy')}
               </Button>
             </form>
           </Card>
@@ -308,10 +309,10 @@ function EventPage() {
         ) : step === 2 ? (
           <Card className="max-w-md mx-auto p-8">
             <h3 className="text-2xl font-semibold text-apple-gray-900 mb-2 text-center">
-              Who's coming?
+              {t('rsvp.whosComing')}
             </h3>
             <p className="text-sm text-apple-gray-600 mb-6 text-center">
-              Check the names of everyone in your party who will be attending.
+              {t('rsvp.checkNames')}
             </p>
             <div className="space-y-3 mb-8">
               {allowedNames.map((name) => (
@@ -331,7 +332,7 @@ function EventPage() {
             </div>
             {attendingNames.length === 0 && (
               <p className="text-sm text-amber-600 mb-4 text-center">
-                Please select at least one guest attending.
+                {t('rsvp.selectOne')}
               </p>
             )}
             <div className="flex gap-3">
@@ -341,7 +342,7 @@ function EventPage() {
                 onClick={() => setStep(1)}
                 className="w-1/3"
               >
-                Back
+                {t('common.back')}
               </Button>
               <Button
                 variant="primary"
@@ -350,7 +351,7 @@ function EventPage() {
                 onClick={() => setStep(3)}
                 className="w-2/3"
               >
-                Next
+                {t('common.next')}
               </Button>
             </div>
           </Card>
@@ -369,11 +370,11 @@ function EventPage() {
                   {openEvent === event.id && (
                     <div className="mt-4 space-y-4" onClick={(e) => e.stopPropagation()}>
                       <div className="space-y-2">
-                        <p className="text-apple-gray-700"><strong>Date:</strong> {event.date}</p>
-                        <p className="text-apple-gray-700"><strong>Time:</strong> {event.time}</p>
-                        <p className="text-apple-gray-700"><strong>Venue:</strong> {event.venue}</p>
+                        <p className="text-apple-gray-700"><strong>{t('rsvp.date')}:</strong> {new Date(`${event.date}T00:00:00`).toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                        <p className="text-apple-gray-700"><strong>{t('rsvp.time')}:</strong> {event.time}</p>
+                        <p className="text-apple-gray-700"><strong>{t('rsvp.venue')}:</strong> {event.venue}</p>
                         {event.dressCode && (
-                          <p className="text-apple-gray-700"><strong>Dress Code:</strong> {event.dressCode}</p>
+                          <p className="text-apple-gray-700"><strong>{t('rsvp.dressCode')}:</strong> {event.dressCode}</p>
                         )}
                         {event.description && (
                           <p className="text-apple-gray-600 mt-2">{event.description}</p>
@@ -388,7 +389,7 @@ function EventPage() {
                             style={{ border: 0 }}
                             allowFullScreen=""
                             loading="lazy"
-                            title={`${event.name} Location`}
+                            title={t('rsvp.location', { name: event.name })}
                           />
                         </div>
                       )}
@@ -398,12 +399,12 @@ function EventPage() {
                         size="sm"
                         className="w-full"
                       >
-                        {rsvp[event.id] ? '✓ Attending' : 'I will attend'}
+                        {rsvp[event.id] ? t('rsvp.attending') : t('rsvp.willAttend')}
                       </Button>
 
                       {/* Add to Calendar */}
                       <div className="mt-4 pt-4 border-t border-apple-gray-200">
-                        <p className="text-sm font-medium text-apple-gray-700 mb-2">Add to Calendar:</p>
+                        <p className="text-sm font-medium text-apple-gray-700 mb-2">{t('rsvp.addToCalendar')}</p>
                         <div className="flex flex-wrap gap-2">
                           <a
                             href={getGoogleCalendarUrl(event)}
@@ -452,10 +453,10 @@ function EventPage() {
               )}
               <div className="flex justify-center gap-4">
                 <Button variant="secondary" size="lg" onClick={() => setStep(2)}>
-                  Back
+                  {t('common.back')}
                 </Button>
                 <Button variant="primary" size="lg" onClick={() => setStep(5)}>
-                  Next
+                  {t('common.next')}
                 </Button>
               </div>
             </div>
@@ -466,22 +467,22 @@ function EventPage() {
           <Card className="max-w-lg mx-auto p-8">
             <form onSubmit={handleFormSubmit}>
               <h3 className="text-2xl font-semibold text-apple-gray-900 mb-6 text-center">
-                Your Details
+                {t('rsvp.yourDetails')}
               </h3>
               <p className="text-sm text-apple-gray-600 mb-6 text-center italic">
-                Rest assured, your details are safe with us! No marketing gimmicks here—just ensuring we stay connected.
+                {t('rsvp.privacy')}
               </p>
 
               {/* Attending summary */}
               <div className="mb-6 p-4 bg-apple-gray-50 rounded-xl border border-apple-gray-200">
-                <p className="text-sm font-medium text-apple-gray-700 mb-1">Attending:</p>
+                <p className="text-sm font-medium text-apple-gray-700 mb-1">{t('rsvp.attendingLabel')}</p>
                 {attendingNames.length > 0
                   ? <p className="text-apple-gray-900">{attendingNames.join(', ')}</p>
-                  : <p className="text-apple-gray-500 italic">None selected</p>
+                  : <p className="text-apple-gray-500 italic">{t('rsvp.noneSelected')}</p>
                 }
                 {declinedNames.length > 0 && (
                   <>
-                    <p className="text-sm font-medium text-apple-gray-700 mt-2 mb-1">Not attending:</p>
+                    <p className="text-sm font-medium text-apple-gray-700 mt-2 mb-1">{t('rsvp.notAttending')}</p>
                     <p className="text-apple-gray-500">{declinedNames.join(', ')}</p>
                   </>
                 )}
@@ -490,7 +491,7 @@ function EventPage() {
               {/* Contact Number */}
               <div className="mb-6">
                 <label className="block text-sm font-medium text-apple-gray-700 mb-2">
-                  Contact Number
+                  {t('rsvp.contactNumber')}
                 </label>
                 <div className="flex gap-2">
                   <select
@@ -498,15 +499,13 @@ function EventPage() {
                     className="px-4 py-3 rounded-xl border border-apple-gray-200 focus:ring-2 focus:ring-apple-blue-500 text-sm"
                     required
                   >
-                    <option value="+1">+1 (USA)</option>
-                    <option value="+91">+91 (India)</option>
-                    <option value="+44">+44 (UK)</option>
-                    <option value="+61">+61 (Australia)</option>
+                    <option value="+1">+1 ({t('rsvp.usa')})</option>
+                    <option value="+593">+593 ({t('rsvp.ecuador')})</option>
                   </select>
                   <Input
                     type="tel"
                     name="contact"
-                    placeholder="Your Phone Number"
+                    placeholder={t('rsvp.phonePlaceholder')}
                     className="flex-1"
                     required
                   />
@@ -521,14 +520,14 @@ function EventPage() {
                   onClearSong={() => { setSelectedSong(null); setSongNote(''); }}
                   songNote={songNote}
                   onChangeNote={setSongNote}
-                  label="Wedding Playlist Song Request"
-                  subtitle="Search for your first dance song, favorite jam, or a song that means something to you to add to Kevin & Gabriela's wedding playlist!"
+                  label={t('rsvp.playlistLabel')}
+                  subtitle={t('rsvp.playlistSubtitle')}
                 />
               </div>
 
               {loading && (
                 <div className="text-center mb-4">
-                  <p className="text-apple-blue-600">Submitting your response…</p>
+                  <p className="text-apple-blue-600">{t('rsvp.submitting')}</p>
                 </div>
               )}
 
@@ -541,7 +540,7 @@ function EventPage() {
                   disabled={loading}
                   className="w-1/3"
                 >
-                  Back
+                  {t('common.back')}
                 </Button>
                 <Button
                   type="submit"
@@ -550,7 +549,7 @@ function EventPage() {
                   disabled={loading}
                   className="w-2/3"
                 >
-                  Submit RSVP
+                  {t('rsvp.submit')}
                 </Button>
               </div>
             </form>

@@ -1,10 +1,11 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import siteConfig from '../siteConfig';
+import { useLanguage } from '../i18n/LanguageContext';
 import Card from './ui/Card';
 import Button from './ui/Button';
 
 function UploadPhotos() {
+  const { siteConfig, t } = useLanguage();
   const [files, setFiles] = useState([]);
   const [previews, setPreviews] = useState([]);
   const [captions, setCaptions] = useState([]);
@@ -24,11 +25,11 @@ function UploadPhotos() {
       const allowedTypes = siteConfig.uploadPhotos?.allowedTypes || ['image/jpeg', 'image/png', 'image/webp'];
       
       if (!allowedTypes.includes(file.type)) {
-        alert(`${file.name} is not a supported image type.`);
+        alert(t('upload.badType', { name: file.name }));
         return false;
       }
       if (file.size > maxSize) {
-        alert(`${file.name} is too large. Maximum size is ${siteConfig.uploadPhotos?.maxFileSize || 10}MB.`);
+        alert(t('upload.tooLarge', { name: file.name, max: siteConfig.uploadPhotos?.maxFileSize || 10 }));
         return false;
       }
       return true;
@@ -110,11 +111,11 @@ function UploadPhotos() {
   // Handle file upload
   const handleUpload = async () => {
     if (files.length === 0) {
-      setMessage('Please select at least one file to upload.');
+      setMessage(t('upload.selectOne'));
       return;
     }
     if (!uploaderName.trim()) {
-      setMessage('Please enter your name before uploading.');
+      setMessage(t('upload.needName'));
       return;
     }
 
@@ -136,16 +137,16 @@ function UploadPhotos() {
       const result = await response.json();
 
       if (response.ok && result.success) {
-        setMessage('Files uploaded successfully!');
+        setMessage(t('upload.success'));
         setTimeout(() => {
           navigate('/gallery');
         }, 2000);
       } else {
-        setMessage(result.message || 'Failed to upload files.');
+        setMessage(result.message || t('upload.fail'));
       }
     } catch (error) {
       console.error('Error during upload:', error);
-      setMessage('An unexpected error occurred.');
+      setMessage(t('upload.unexpected'));
     } finally {
       setUploading(false);
     }
@@ -170,13 +171,13 @@ function UploadPhotos() {
             className="block text-sm tracking-widest uppercase text-gray-500 mb-2"
             style={{ fontFamily: "'EB Garamond', Georgia, serif", letterSpacing: '0.12em' }}
           >
-            Your Name
+            {t('upload.yourName')}
           </label>
           <input
             type="text"
             value={uploaderName}
             onChange={(e) => setUploaderName(e.target.value)}
-            placeholder="e.g. Kevin and Gabi"
+            placeholder={t('upload.namePlaceholder')}
             className="w-full border border-gray-200 px-4 py-3 text-gray-800 focus:outline-none focus:border-gray-400 transition-colors"
             style={{ fontFamily: "'EB Garamond', Georgia, serif", fontSize: '1rem' }}
             disabled={uploading}
@@ -196,9 +197,9 @@ function UploadPhotos() {
           <div className="text-center">
             <div className="text-6xl mb-4">📸</div>
             <h3 className="text-xl font-semibold text-apple-gray-900 mb-2">
-              {isDragging ? 'Drop files here' : 'Drag & drop photos here'}
+              {isDragging ? t('upload.dropHere') : t('upload.dragDrop')}
             </h3>
-            <p className="text-apple-gray-600 mb-6">or</p>
+            <p className="text-apple-gray-600 mb-6">{t('upload.or')}</p>
             <input
               ref={fileInputRef}
               type="file"
@@ -212,10 +213,10 @@ function UploadPhotos() {
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
             >
-              Choose Files
+              {t('upload.choose')}
             </Button>
             <p className="text-sm text-apple-gray-500 mt-4">
-              Supported: JPEG, PNG, WebP (Max {siteConfig.uploadPhotos?.maxFileSize || 10}MB per file)
+              {t('upload.supported', { max: siteConfig.uploadPhotos?.maxFileSize || 10 })}
             </p>
           </div>
         </Card>
@@ -224,20 +225,20 @@ function UploadPhotos() {
         {previews.length > 0 && (
           <div className="mb-8">
             <h2 className="text-xl font-semibold text-apple-gray-900 mb-4">
-              Selected Photos ({previews.length})
+              {t('upload.selected', { n: previews.length })}
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
               {previews.map((preview, index) => (
                 <Card key={index} className="relative group overflow-hidden">
                   <img
                     src={preview.preview}
-                    alt={`Preview ${index + 1}`}
+                    alt={t('upload.preview', { n: index + 1 })}
                     className="w-full aspect-square object-cover"
                   />
                   <button
                     onClick={() => removeFile(index)}
                     className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                    aria-label="Remove file"
+                    aria-label={t('upload.remove')}
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -247,7 +248,7 @@ function UploadPhotos() {
                     type="text"
                     value={captions[index] || ''}
                     onChange={(e) => updateCaption(index, e.target.value)}
-                    placeholder="Add a caption…"
+                    placeholder={t('upload.caption')}
                     className="w-full px-2 py-1.5 text-xs text-gray-700 border-t border-gray-100 focus:outline-none focus:bg-gray-50"
                     style={{ fontFamily: "'EB Garamond', Georgia, serif" }}
                     disabled={uploading}
@@ -268,7 +269,7 @@ function UploadPhotos() {
               disabled={uploading}
               className="mb-6"
             >
-              {uploading ? 'Uploading...' : `Upload ${files.length} Photo${files.length > 1 ? 's' : ''}`}
+              {uploading ? t('upload.uploading') : t('upload.uploadN', { n: files.length })}
             </Button>
 
             {uploading && (
@@ -279,7 +280,7 @@ function UploadPhotos() {
                     style={{ width: `${progress}%` }}
                   />
                 </div>
-                <p className="text-sm text-apple-gray-600">{progress}% complete</p>
+                <p className="text-sm text-apple-gray-600">{t('upload.complete', { n: progress })}</p>
               </div>
             )}
           </div>
@@ -289,7 +290,7 @@ function UploadPhotos() {
         {message && (
           <div
             className={`mt-6 p-4 rounded-xl text-center ${
-              message.includes('successfully')
+              message === t('upload.success')
                 ? 'bg-green-50 text-green-700'
                 : 'bg-red-50 text-red-700'
             }`}

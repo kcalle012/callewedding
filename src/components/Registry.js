@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import siteConfig from '../siteConfig';
+import { useLanguage } from '../i18n/LanguageContext';
 import Card from './ui/Card';
 import Button from './ui/Button';
 import Modal from './ui/Modal';
 import Input from './ui/Input';
 
 function Registry() {
+  const { siteConfig, t } = useLanguage();
   const { registries = [], cashFunds = [], thankYouMessage } = siteConfig.registry || {};
   const [reservations, setReservations] = useState({});
   const [showReserveModal, setShowReserveModal] = useState(false);
@@ -31,7 +32,7 @@ function Registry() {
     if (siteConfig.registry?.enableGiftTracking) {
       loadReservations();
     }
-  }, []);
+  }, [siteConfig.registry?.enableGiftTracking]);
 
   const handleReserveClick = (gift) => {
     setSelectedGift(gift);
@@ -44,7 +45,7 @@ function Registry() {
     e.preventDefault();
     
     if (!reserveForm.name || !reserveForm.email) {
-      setReserveError('Please fill in all fields');
+      setReserveError(t('registry.fillAll'));
       return;
     }
 
@@ -75,13 +76,13 @@ function Registry() {
           },
         });
         setShowReserveModal(false);
-        alert('Gift reserved successfully! Thank you!');
+        alert(t('registry.reserveSuccess'));
       } else {
-        setReserveError(data.message || 'Failed to reserve gift');
+        setReserveError(data.message || t('registry.reserveFail'));
       }
     } catch (error) {
       console.error('Error reserving gift:', error);
-      setReserveError('An error occurred. Please try again.');
+      setReserveError(t('registry.error'));
     } finally {
       setReserveLoading(false);
     }
@@ -108,7 +109,7 @@ function Registry() {
         {registries.length > 0 && (
           <div className="mb-12">
             <h2 className="text-2xl font-semibold text-apple-gray-900 mb-6 text-center">
-              Gift Registries
+              {t('registry.giftRegistries')}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
               {registries.map((registry, index) => {
@@ -119,7 +120,7 @@ function Registry() {
                   <Card key={index} className="p-6 text-center relative">
                     {reserved && (
                       <div className="absolute top-4 right-4 bg-yellow-500 text-white text-xs px-2 py-1 rounded-full font-medium">
-                        Reserved
+                        {t('registry.reserved')}
                       </div>
                     )}
                     <h3 className="text-xl font-semibold text-apple-gray-900 mb-2">
@@ -130,12 +131,12 @@ function Registry() {
                     )}
                     {reserved && (
                       <p className="text-sm text-apple-gray-500 mb-4 italic">
-                        Reserved by: {reservations[giftId]?.reservedBy}
+                        {t('registry.reservedBy', { name: reservations[giftId]?.reservedBy })}
                       </p>
                     )}
                     <div className="flex flex-col gap-2">
                       <a href={registry.url} target="_blank" rel="noopener noreferrer">
-                        <Button variant="primary" className="w-full">Visit Registry</Button>
+                        <Button variant="primary" className="w-full">{t('registry.visit')}</Button>
                       </a>
                       {siteConfig.registry?.enableGiftTracking && !reserved && (
                         <Button
@@ -143,7 +144,7 @@ function Registry() {
                           onClick={() => handleReserveClick({ id: giftId, name: registry.name })}
                           className="w-full"
                         >
-                          Mark as Reserved
+                          {t('registry.markReserved')}
                         </Button>
                       )}
                     </div>
@@ -158,7 +159,7 @@ function Registry() {
         {cashFunds.length > 0 && (
           <div className="mb-12">
             <h2 className="text-2xl font-semibold text-apple-gray-900 mb-6 text-center">
-              Cash Funds
+              {t('registry.cashFunds')}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
               {cashFunds.map((fund, index) => (
@@ -170,7 +171,7 @@ function Registry() {
                     <p className="text-apple-gray-600 mb-4">{fund.description}</p>
                   )}
                   <a href={fund.url} target="_blank" rel="noopener noreferrer">
-                    <Button variant="secondary">Contribute</Button>
+                    <Button variant="secondary">{t('registry.contribute')}</Button>
                   </a>
                 </Card>
               ))}
@@ -187,7 +188,7 @@ function Registry() {
 
         {registries.length === 0 && cashFunds.length === 0 && (
           <div className="text-center py-20">
-            <p className="text-apple-gray-500 text-lg">Registry information coming soon!</p>
+            <p className="text-apple-gray-500 text-lg">{t('registry.soon')}</p>
           </div>
         )}
 
@@ -198,20 +199,20 @@ function Registry() {
             setShowReserveModal(false);
             setReserveError('');
           }}
-          title="Reserve Gift"
+          title={t('registry.reserveGift')}
         >
           <form onSubmit={handleReserveSubmit} className="space-y-4">
             <p className="text-apple-gray-600 mb-4">
-              Reserve <strong>{selectedGift?.name}</strong> to let others know you're planning to purchase it.
+              {t('registry.reserveIntro', { gift: selectedGift?.name })}
             </p>
             
             <div>
               <label className="block text-sm font-medium text-apple-gray-700 mb-2">
-                Your Name
+                {t('registry.yourName')}
               </label>
               <Input
                 type="text"
-                placeholder="Your name"
+                placeholder={t('registry.namePlaceholder')}
                 value={reserveForm.name}
                 onChange={(e) => setReserveForm({ ...reserveForm, name: e.target.value })}
                 required
@@ -220,11 +221,11 @@ function Registry() {
 
             <div>
               <label className="block text-sm font-medium text-apple-gray-700 mb-2">
-                Your Email
+                {t('registry.yourEmail')}
               </label>
               <Input
                 type="email"
-                placeholder="Your email"
+                placeholder={t('registry.emailPlaceholder')}
                 value={reserveForm.email}
                 onChange={(e) => setReserveForm({ ...reserveForm, email: e.target.value })}
                 required
@@ -247,7 +248,7 @@ function Registry() {
                 }}
                 className="flex-1"
               >
-                Cancel
+                {t('registry.cancel')}
               </Button>
               <Button
                 type="submit"
@@ -255,7 +256,7 @@ function Registry() {
                 disabled={reserveLoading}
                 className="flex-1"
               >
-                {reserveLoading ? 'Reserving...' : 'Reserve Gift'}
+                {reserveLoading ? t('registry.reserving') : t('registry.reserveGift')}
               </Button>
             </div>
           </form>

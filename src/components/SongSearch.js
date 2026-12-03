@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Button from './ui/Button';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:5002';
 
@@ -15,9 +16,12 @@ function SongSearch({
   songNote = '',
   onChangeNote = () => {},
   className = '',
-  label = '* If you are married * what was your first dance song? If you are in a couple what is one song that means something to you and your partner? Let us know!',
-  subtitle = 'Search for a special first dance song, celebration anthem, or a song that means something to you and your partner.',
+  label,
+  subtitle,
 }) {
+  const { t } = useLanguage();
+  label = label ?? t('song.label');
+  subtitle = subtitle ?? t('song.subtitle');
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -85,7 +89,7 @@ function SongSearch({
 
       if (!res || !res.headers.get('content-type')?.includes('application/json')) {
         setResults([]);
-        setError(`Backend server is not reachable on ${BACKEND_URL}. Please ensure 'node backend/server.js' is running.`);
+        setError(t('song.backendDown', { url: BACKEND_URL }));
         return;
       }
 
@@ -93,19 +97,19 @@ function SongSearch({
       if (data && data.success && Array.isArray(data.tracks)) {
         setResults(data.tracks);
         if (data.tracks.length === 0) {
-          setError(`No songs found matching "${searchTerm}".`);
+          setError(t('song.noMatching', { q: searchTerm }));
         }
       } else {
         setResults([]);
-        setError(data?.message || 'Could not find tracks.');
+        setError(data?.message || t('song.couldNot'));
       }
     } catch (err) {
       console.warn('Spotify search error:', err);
-      setError('Search failed. Please ensure the backend server is running.');
+      setError(t('song.failed'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   const handleInputChange = (e) => {
     const val = e.target.value;
@@ -179,7 +183,7 @@ function SongSearch({
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#1DB954] bg-[#1DB954]/10 px-2 py-0.5 rounded-full">
-                  ✓ Selected for Playlist
+                  {t('song.selected')}
                 </span>
               </div>
               <h4 className="text-sm font-semibold text-apple-gray-900 truncate mt-0.5">
@@ -195,7 +199,7 @@ function SongSearch({
                 <button
                   type="button"
                   onClick={(e) => togglePreview(selectedSong, e)}
-                  title={playingPreview === selectedSong.id ? 'Pause Preview' : 'Play 30s Preview'}
+                  title={playingPreview === selectedSong.id ? t('song.pause') : t('song.play')}
                   className="w-8 h-8 rounded-full bg-apple-gray-100 hover:bg-apple-gray-200 text-apple-gray-800 flex items-center justify-center transition-colors"
                 >
                   {playingPreview === selectedSong.id ? '⏸' : '▶'}
@@ -206,7 +210,7 @@ function SongSearch({
                 onClick={handleClear}
                 className="text-xs text-red-500 hover:text-red-700 font-medium px-2 py-1 rounded-lg hover:bg-red-50 transition-colors"
               >
-                Change
+                {t('song.change')}
               </button>
             </div>
           </div>
@@ -214,13 +218,14 @@ function SongSearch({
           {/* Optional Note / Dedication Input */}
           <div className="mt-3 pt-3 border-t border-apple-gray-100">
             <label className="block text-xs font-medium text-apple-gray-700 mb-1">
-              Note or Dedication (Optional):
+              {t('song.noteLabel')}
             </label>
             <input
               type="text"
+              required
               value={songNote}
               onChange={(e) => onChangeNote(e.target.value)}
-              placeholder="e.g. This is Ruth and Cesar's first dance song"
+              placeholder={t('song.notePlaceholder')}
               className="w-full text-xs px-3 py-2 bg-apple-gray-50 border border-apple-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-apple-blue-500 transition-all"
             />
           </div>
@@ -238,7 +243,7 @@ function SongSearch({
               type="text"
               value={query}
               onChange={handleInputChange}
-              placeholder="Search song title or artist (e.g., Can't Help Falling in Love)..."
+              placeholder={t('song.searchPlaceholder')}
               className="w-full pl-10 pr-10 py-3 bg-white border border-apple-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1DB954]/50 focus:border-[#1DB954] shadow-sm transition-all"
             />
             {loading ? (
@@ -291,7 +296,7 @@ function SongSearch({
                       <button
                         type="button"
                         onClick={(e) => togglePreview(track, e)}
-                        title={playingPreview === track.id ? 'Pause Preview' : 'Play 30s Audio Preview'}
+                        title={playingPreview === track.id ? t('song.pause') : t('song.play')}
                         className="w-7 h-7 rounded-full bg-apple-gray-100 hover:bg-apple-gray-200 text-apple-gray-700 flex items-center justify-center text-xs transition-colors"
                       >
                         {playingPreview === track.id ? '⏸' : '▶'}
@@ -305,7 +310,7 @@ function SongSearch({
                       onClick={() => handleSelect(track)}
                       className="!py-1 !px-3 !text-xs !bg-apple-gray-900 !text-white hover:!bg-apple-gray-800"
                     >
-                      Choose
+                      {t('song.choose')}
                     </Button>
                   </div>
                 </div>
@@ -316,7 +321,7 @@ function SongSearch({
           {/* No results message */}
           {hasSearched && !loading && results.length === 0 && (
             <div className="mt-2 p-3 bg-apple-gray-50 rounded-xl border border-apple-gray-200 text-center text-xs text-apple-gray-600">
-              {error ? error : `No songs found for "${query}". Try searching with artist name.`}
+              {error ? error : t('song.noResults', { q: query })}
             </div>
           )}
         </div>

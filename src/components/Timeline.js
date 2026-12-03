@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import siteConfig from '../siteConfig';
+import { useLanguage } from '../i18n/LanguageContext';
 import TimelineComponent from './ui/Timeline';
 import Button from './ui/Button';
 
 function Timeline() {
+  const { siteConfig, t } = useLanguage();
   const relationshipItems = siteConfig.timeline?.items || [];
   const planningItems = siteConfig.timeline?.planningItems || [];
   const showPlanning = siteConfig.timeline?.showPlanningTimeline && planningItems.length > 0;
@@ -40,21 +41,21 @@ function Timeline() {
               onClick={() => setActiveTab('relationship')}
               size="sm"
             >
-              Our Relationship
+              {t('timeline.relationship')}
             </Button>
             <Button
               variant={activeTab === 'planning' ? 'primary' : 'secondary'}
               onClick={() => setActiveTab('planning')}
               size="sm"
             >
-              Wedding Planning
+              {t('timeline.planning')}
             </Button>
             <Button
               variant={activeTab === 'all' ? 'primary' : 'secondary'}
               onClick={() => setActiveTab('all')}
               size="sm"
             >
-              All Together
+              {t('timeline.all')}
             </Button>
           </div>
         )}
@@ -66,7 +67,7 @@ function Timeline() {
           </div>
         ) : (
           <div className="text-center py-20">
-            <p className="text-apple-gray-500 text-lg">Timeline information coming soon!</p>
+            <p className="text-apple-gray-500 text-lg">{t('timeline.soon')}</p>
           </div>
         )}
       </div>

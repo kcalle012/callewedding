@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import siteConfig from '../siteConfig';
+import { useLanguage } from '../i18n/LanguageContext';
 import Card from './ui/Card';
 import Input from './ui/Input';
 import Button from './ui/Button';
 
 function Blessings() {
+  const { siteConfig, t } = useLanguage();
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -56,7 +57,7 @@ function Blessings() {
     e.preventDefault();
 
     if (!isValidEmail(formData.email)) {
-      setErrorMessage('Please enter a valid email address.');
+      setErrorMessage(t('blessings.invalidEmail'));
       return;
     }
 
@@ -84,11 +85,11 @@ function Blessings() {
             }
           }, 2000);
         } else {
-          setErrorMessage(result.message || 'Something went wrong. Please try again.');
+          setErrorMessage(result.message || t('blessings.wrong'));
         }
       } catch (error) {
         console.error('Error submitting blessing:', error);
-        setErrorMessage('An unexpected error occurred. Please try again.');
+        setErrorMessage(t('blessings.unexpected'));
       } finally {
         setLoading(false);
       }
@@ -142,13 +143,13 @@ function Blessings() {
               variant={showForm ? 'primary' : 'secondary'}
               onClick={() => setShowForm(true)}
             >
-              Leave a Blessing
+              {t('blessings.leave')}
             </Button>
             <Button
               variant={!showForm ? 'primary' : 'secondary'}
               onClick={() => setShowForm(false)}
             >
-              View All ({allBlessings.length})
+              {t('blessings.viewAll', { n: allBlessings.length })}
             </Button>
           </div>
         )}
@@ -161,12 +162,12 @@ function Blessings() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
                     <label className="block text-sm font-medium text-apple-gray-700 mb-2">
-                      Your Name
+                      {t('blessings.yourName')}
                     </label>
                     <Input
                       type="text"
                       name="name"
-                      placeholder="Your name"
+                      placeholder={t('blessings.namePlaceholder')}
                       value={formData.name}
                       onChange={handleInputChange}
                       required
@@ -175,27 +176,27 @@ function Blessings() {
 
                   <div>
                     <label className="block text-sm font-medium text-apple-gray-700 mb-2">
-                      Your Email
+                      {t('blessings.yourEmail')}
                     </label>
                     <Input
                       type="email"
                       name="email"
-                      placeholder="Your email address"
+                      placeholder={t('blessings.emailPlaceholder')}
                       value={formData.email}
                       onChange={handleInputChange}
                       required
-                      error={errorMessage.includes('email')}
+                      error={errorMessage === t('blessings.invalidEmail')}
                     />
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-apple-gray-700 mb-2">
-                      Your Message
+                      {t('blessings.yourMessage')}
                     </label>
                     <textarea
                       name="message"
                       className="input-apple min-h-[120px] resize-none"
-                      placeholder="Your message for us"
+                      placeholder={t('blessings.messagePlaceholder')}
                       value={formData.message}
                       onChange={handleInputChange}
                       required
@@ -215,7 +216,7 @@ function Blessings() {
                     disabled={loading}
                     className="w-full"
                   >
-                    {loading ? 'Sending...' : 'Send Blessing'}
+                    {loading ? t('blessings.sending') : t('blessings.send')}
                   </Button>
                 </form>
               </Card>
@@ -223,10 +224,10 @@ function Blessings() {
               <Card className="p-8 text-center">
                 <div className="text-6xl mb-4">✨</div>
                 <h2 className="text-2xl font-semibold text-apple-gray-900 mb-2">
-                  Thank You!
+                  {t('blessings.thanks')}
                 </h2>
                 <p className="text-apple-gray-600">
-                  We are so grateful for your kind words and blessings!
+                  {t('blessings.thanksBody')}
                 </p>
               </Card>
             )}
@@ -241,7 +242,7 @@ function Blessings() {
               <div className="mb-8">
                 <Input
                   type="text"
-                  placeholder="Search blessings..."
+                  placeholder={t('blessings.search')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -276,7 +277,7 @@ function Blessings() {
                                   ? 'bg-red-50 text-red-600 hover:bg-red-100'
                                   : 'bg-apple-gray-100 text-apple-gray-600 hover:bg-apple-gray-200'
                               }`}
-                              aria-label={liked ? 'Unlike' : 'Like'}
+                              aria-label={liked ? t('blessings.unlike') : t('blessings.like')}
                             >
                               <svg
                                 className={`w-5 h-5 ${liked ? 'fill-current' : 'fill-none'}`}
@@ -303,13 +304,13 @@ function Blessings() {
             ) : allBlessings.length === 0 ? (
               <Card className="p-12 text-center">
                 <p className="text-apple-gray-500 text-lg">
-                  No blessings yet. Be the first to leave one!
+                  {t('blessings.none')}
                 </p>
               </Card>
             ) : (
               <Card className="p-12 text-center">
                 <p className="text-apple-gray-500 text-lg">
-                  No blessings found matching your search.
+                  {t('blessings.noMatch')}
                 </p>
               </Card>
             )}
