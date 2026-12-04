@@ -29,6 +29,8 @@
 //   Email: TWILIO_EMAIL_FROM (an address on your verified domain), TWILIO_EMAIL_FROM_NAME (optional)
 
 require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env') });
+// The site password lives in .env.local as REACT_APP_PASSWORD (already-set vars are not overridden)
+require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env.local') });
 const templates = require('./notifyTemplates');
 
 const STATUS_COL = { sms: 'N', email: 'O' };
@@ -101,12 +103,14 @@ function buildMessage(recipient, template, env = process.env) {
     if (env.TWILIO_EMAIL_FROM_NAME) from.name = env.TWILIO_EMAIL_FROM_NAME;
     if (!env.SITE_URL) throw new Error('Missing env SITE_URL (your public site, e.g. https://callewedding.com)');
     const siteUrl = env.SITE_URL.replace(/\/+$/, '');
+    if (!env.REACT_APP_PASSWORD) throw new Error('Missing env REACT_APP_PASSWORD (the site password, in .env.local)');
+    const sitePassword = env.REACT_APP_PASSWORD;
     return {
       from,
       to: [{ address: recipient.email }],
       content: {
         subject: template.email.subject,
-        html: toHtml(template.email.text({ ...recipient, siteUrl })),
+        html: toHtml(template.email.text({ ...recipient, siteUrl, sitePassword })),
       },
     };
   }
