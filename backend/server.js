@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const cors = require('cors');
 const spotify = require('./spotify');
+const { sendRsvpConfirmation } = require('./rsvpEmail');
 
 const app = express();
 const PORT = process.env.PORT || 5002;
@@ -295,7 +296,6 @@ app.post('/rsvp/submit', async (req, res) => {
     );
 
     const { phone, channel } = normalizePhone(countryCode, contact);
-
     const newRow = [
       new Date().toLocaleString(),
       email,
@@ -330,6 +330,17 @@ app.post('/rsvp/submit', async (req, res) => {
         valueInputOption: 'USER_ENTERED',
         requestBody: { values: [newRow] },
       });
+    }
+
+    // Confirmation email on every RSVP submission where someone is attending.
+    // A failed email never fails the RSVP.
+    if (attending.length) {
+      try {
+        const id = await sendRsvpConfirmation({ email: email.trim(), names: attending.join(', ') });
+        if (id) console.log(`RSVP confirmation email sent to ${email.trim()} (${id})`);
+      } catch (err) {
+        console.error(`RSVP confirmation email failed for ${email.trim()}:`, err.message);
+      }
     }
 
     return res.json({
