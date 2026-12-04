@@ -212,11 +212,40 @@ app.get('/rsvp/lookup', async (req, res) => {
 
 // ============================================================
 // RSVP — Submit attendance
-// Upserts sheet "RSVPs": Timestamp | Email | Attending | Declined
+// Upserts sheet "RSVPs": Timestamp | Email | Attending | Declined | Events | Performance |
+//   Contact | Song | Song requested by | Dietary | Phone E.164 | Channel | Notify Opt-In
 // If a row for this email already exists, it is overwritten.
 // ============================================================
+
+// Normalizes the form's country code + phone to E.164 (all numbers are sent by SMS).
+// Only +1 (USA) and +593 (Ecuador) are offered by the form.
+// Returns { phone: '', channel: '' } if the number can't be normalized.
+function normalizePhone(countryCode, contact) {
+  const cc = String(countryCode || '').replace(/\D/g, '');
+  let digits = String(contact || '').replace(/\D/g, '');
+  if (!cc || !digits) return { phone: '', channel: '' };
+
+  if (cc === '593') {
+    if (digits.startsWith('593')) digits = digits.slice(3);
+    digits = digits.replace(/^0+/, ''); // 09XXXXXXXX -> 9XXXXXXXX
+    // Ecuador mobiles are 9 digits starting with 9; anything else can't receive SMS
+    return /^9\d{8}$/.test(digits)
+      ? { phone: `+593${digits}`, channel: 'sms' }
+      : { phone: '', channel: '' };
+  }
+
+  if (cc === '1') {
+    if (digits.length === 11 && digits.startsWith('1')) digits = digits.slice(1);
+    return /^\d{10}$/.test(digits)
+      ? { phone: `+1${digits}`, channel: 'sms' }
+      : { phone: '', channel: '' };
+  }
+
+  return { phone: '', channel: '' };
+}
+
 app.post('/rsvp/submit', async (req, res) => {
-  const { email, attending, declined, events, performance, countryCode, contact, dietaryRestrictions, song, songNote } = req.body;
+  const { email, attending, declined, events, performance, countryCode, contact, notifyOptIn, dietaryRestrictions, song, songNote } = req.body;
 
   if (!email || !Array.isArray(attending) || !Array.isArray(declined)) {
     return res.status(400).json({ success: false, message: 'Invalid payload.' });
@@ -256,7 +285,7 @@ app.post('/rsvp/submit', async (req, res) => {
     // Read all existing rows to find if this email already has an entry
     const existing = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: 'RSVPs!A:J',
+      range: 'RSVPs!A:M',
     });
 
     const rows = existing.data.values || [];
@@ -264,6 +293,8 @@ app.post('/rsvp/submit', async (req, res) => {
     const existingRowIndex = rows.findIndex(
       (row) => row[1] && row[1].trim().toLowerCase() === email.trim().toLowerCase()
     );
+
+    const { phone, channel } = normalizePhone(countryCode, contact);
 
     const newRow = [
       new Date().toLocaleString(),
@@ -276,6 +307,10 @@ app.post('/rsvp/submit', async (req, res) => {
       songSummary,
       songRequestedBy,
       (dietaryRestrictions || '').trim(),
+      // Leading apostrophe forces text under USER_ENTERED so Sheets keeps the "+"
+      phone ? `'${phone}` : '',
+      channel,
+      notifyOptIn === true ? 'Yes' : 'No',
     ];
 
     if (existingRowIndex !== -1) {
@@ -283,7 +318,7 @@ app.post('/rsvp/submit', async (req, res) => {
       const sheetRow = existingRowIndex + 1;
       await sheets.spreadsheets.values.update({
         spreadsheetId: SPREADSHEET_ID,
-        range: `RSVPs!A${sheetRow}:J${sheetRow}`,
+        range: `RSVPs!A${sheetRow}:M${sheetRow}`,
         valueInputOption: 'USER_ENTERED',
         requestBody: { values: [newRow] },
       });
@@ -291,7 +326,7 @@ app.post('/rsvp/submit', async (req, res) => {
       // No existing entry — append a new row
       await sheets.spreadsheets.values.append({
         spreadsheetId: SPREADSHEET_ID,
-        range: 'RSVPs!A:J',
+        range: 'RSVPs!A:M',
         valueInputOption: 'USER_ENTERED',
         requestBody: { values: [newRow] },
       });

@@ -153,6 +153,7 @@ function EventPage() {
     e.preventDefault();
     const countryCode = e.target.countryCode.value.trim();
     const contact = e.target.contact.value.trim();
+    const notifyOptIn = e.target.notifyOptIn.checked;
 
     if (!countryCode || !contact) {
       alert(t('rsvp.fillRequired'));
@@ -175,6 +176,7 @@ function EventPage() {
             .filter(Boolean),
           countryCode,
           contact,
+          notifyOptIn,
           dietaryRestrictions,
           song: selectedSong,
           songNote,
@@ -512,6 +514,10 @@ function EventPage() {
                     required
                   />
                 </div>
+                <label className="flex items-start gap-2 mt-3 text-sm text-apple-gray-600">
+                  <input type="checkbox" name="notifyOptIn" className="mt-1" />
+                  <span>{t('rsvp.notifyOptIn')}</span>
+                </label>
               </div>
 
               {/* Dietary Restrictions */}
