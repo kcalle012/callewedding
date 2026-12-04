@@ -247,7 +247,7 @@ const siteConfig = {
       {
         name: "Ryan Calle",
         role: "Best Man",
-        image: "/images/partner1.svg", // Replace with actual photo
+        image: "/santi.jpg", // Replace with actual photo
         bio: "Ryan, or Santi as we call him affectionately, has a five year difference with Kevin. Growing up, they both always played soccer and music together.",
       },
       {
