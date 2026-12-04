@@ -30,6 +30,7 @@ function EventPage() {
   // Song Request & Spotify
   const [selectedSong, setSelectedSong] = useState(null);
   const [songNote, setSongNote] = useState('');
+  const [dietaryRestrictions, setDietaryRestrictions] = useState('');
 
   // Step 5 — submit
   const [loading, setLoading] = useState(false);
@@ -174,6 +175,7 @@ function EventPage() {
             .filter(Boolean),
           countryCode,
           contact,
+          dietaryRestrictions,
           song: selectedSong,
           songNote,
         }),
@@ -510,6 +512,24 @@ function EventPage() {
                     required
                   />
                 </div>
+              </div>
+
+              {/* Dietary Restrictions */}
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-apple-gray-700 mb-1">
+                  {t('rsvp.dietaryLabel')}
+                </label>
+                <p className="text-xs text-apple-gray-500 mb-2">
+                  {t('rsvp.dietarySubtitle')}
+                </p>
+                <textarea
+                  name="dietaryRestrictions"
+                  value={dietaryRestrictions}
+                  onChange={(e) => setDietaryRestrictions(e.target.value)}
+                  placeholder={t('rsvp.dietaryPlaceholder')}
+                  rows={3}
+                  className="input-apple w-full resize-none text-sm"
+                />
               </div>
 
               {/* Spotify Song Request for Wedding Playlist */}

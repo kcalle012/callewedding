@@ -216,7 +216,7 @@ app.get('/rsvp/lookup', async (req, res) => {
 // If a row for this email already exists, it is overwritten.
 // ============================================================
 app.post('/rsvp/submit', async (req, res) => {
-  const { email, attending, declined, events, performance, countryCode, contact, song, songNote } = req.body;
+  const { email, attending, declined, events, performance, countryCode, contact, dietaryRestrictions, song, songNote } = req.body;
 
   if (!email || !Array.isArray(attending) || !Array.isArray(declined)) {
     return res.status(400).json({ success: false, message: 'Invalid payload.' });
@@ -256,7 +256,7 @@ app.post('/rsvp/submit', async (req, res) => {
     // Read all existing rows to find if this email already has an entry
     const existing = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: 'RSVPs!A:I',
+      range: 'RSVPs!A:J',
     });
 
     const rows = existing.data.values || [];
@@ -275,6 +275,7 @@ app.post('/rsvp/submit', async (req, res) => {
       contact ? `${countryCode || ''} ${contact}`.trim() : '',
       songSummary,
       songRequestedBy,
+      (dietaryRestrictions || '').trim(),
     ];
 
     if (existingRowIndex !== -1) {
@@ -282,7 +283,7 @@ app.post('/rsvp/submit', async (req, res) => {
       const sheetRow = existingRowIndex + 1;
       await sheets.spreadsheets.values.update({
         spreadsheetId: SPREADSHEET_ID,
-        range: `RSVPs!A${sheetRow}:I${sheetRow}`,
+        range: `RSVPs!A${sheetRow}:J${sheetRow}`,
         valueInputOption: 'USER_ENTERED',
         requestBody: { values: [newRow] },
       });
@@ -290,7 +291,7 @@ app.post('/rsvp/submit', async (req, res) => {
       // No existing entry — append a new row
       await sheets.spreadsheets.values.append({
         spreadsheetId: SPREADSHEET_ID,
-        range: 'RSVPs!A:I',
+        range: 'RSVPs!A:J',
         valueInputOption: 'USER_ENTERED',
         requestBody: { values: [newRow] },
       });

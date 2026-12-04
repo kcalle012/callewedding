@@ -7,7 +7,7 @@ import SongSearch from './SongSearch';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:5002';
 
 function RSVPPage() {
-  const [formData, setFormData] = useState({ name: '', email: '', attending: true, contact: '' });
+  const [formData, setFormData] = useState({ name: '', email: '', attending: true, contact: '', dietaryRestrictions: '' });
   const [selectedSong, setSelectedSong] = useState(null);
   const [songNote, setSongNote] = useState('');
   const [loading, setLoading] = useState(false);
@@ -36,6 +36,7 @@ function RSVPPage() {
           attending: formData.attending ? [formData.name.trim()] : [],
           declined: !formData.attending ? [formData.name.trim()] : [],
           contact: formData.contact,
+          dietaryRestrictions: formData.dietaryRestrictions,
           song: selectedSong,
           songNote,
         }),
@@ -178,6 +179,24 @@ function RSVPPage() {
                   Joyfully accepts / Attending
                 </span>
               </label>
+            </div>
+
+            {/* Dietary Restrictions */}
+            <div>
+              <label className="block text-sm font-medium text-apple-gray-700 mb-1">
+                Dietary Restrictions / Food Allergies
+              </label>
+              <p className="text-xs text-apple-gray-500 mb-2">
+                Please let us know if you have any dietary restrictions, allergies, or special food requirements (optional).
+              </p>
+              <textarea
+                name="dietaryRestrictions"
+                value={formData.dietaryRestrictions}
+                onChange={handleChange}
+                placeholder="e.g., Vegetarian, Vegan, Gluten-Free, Nut allergy, None..."
+                rows={3}
+                className="input-apple w-full resize-none text-sm"
+              />
             </div>
 
             {/* Spotify Song Request for Wedding Playlist */}

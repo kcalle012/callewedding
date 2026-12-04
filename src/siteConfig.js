@@ -248,7 +248,9 @@ const siteConfig = {
         name: "Ryan Calle",
         role: "Best Man",
         image: "/santi.jpg", // Replace with actual photo
-        bio: "Ryan, or Santi as we call him affectionately, has a five year difference with Kevin. Growing up, they both always played soccer and music together.",
+        bio: `Ryan, or Santi as we call him affectionately, 
+              has a five year difference with Kevin. Growing up, 
+              they both always played soccer and music together.`,
       },
       {
         name: "Groomsman 2",
@@ -354,6 +356,10 @@ const siteConfig = {
       {
         title: "Are children welcome?",
         content: "While we love your little ones, this will be an adults-only celebration.",
+      },
+      {
+        title: "What about dietary restrictions?",
+        content: "Please let us know of any dietary restrictions or allergies in the RSVP form so we can accommodate you.",
       },
     ],
   },

@@ -216,6 +216,10 @@ const es = {
         title: '¿Se permiten niños?',
         content: 'Aunque amamos a los más pequeños, esta será una celebración solo para adultos.',
       },
+      {
+        title: '¿Qué hay de las restricciones dietéticas?',
+        content: 'Por favor indícanos cualquier restricción dietética o alergia en el formulario de confirmación (RSVP) para que podamos atenderte.',
+      },
     ],
   },
 
