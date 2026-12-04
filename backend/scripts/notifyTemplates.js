@@ -21,18 +21,16 @@ module.exports = {
         `Hi ${name},\n\n` +
         `We're so excited to celebrate with you on June 19, 2027! If you haven't already, ` +
         `please let us know whether you can join us.\n\n` +
-        `RSVP here: ${siteUrl}/events\n` +
+        `RSVP here: ${siteUrl}\n` +
         `Website password: ${sitePassword}\n\n` +
-        `You're receiving this because you RSVP'd on our wedding website. ` +
         `If you have any questions, just reply to this email.\n\n` +
         `With love,\nKevin & Gabriela` +
         DIVIDER +
         `Hola ${name},\n\n` +
         `¡Estamos muy emocionados de celebrar contigo el 19 de junio de 2027! Si aún no lo has hecho, ` +
         `por favor avísanos si podrás acompañarnos.\n\n` +
-        `Confirma tu asistencia aquí: ${siteUrl}/events\n` +
+        `Confirma tu asistencia aquí: ${siteUrl}\n` +
         `Contraseña del sitio: ${sitePassword}\n\n` +
-        `Recibes este correo porque confirmaste tu asistencia en nuestro sitio web de la boda. ` +
         `Si tienes alguna pregunta, solo responde a este correo.\n\n` +
         `Con cariño,\nKevin y Gabriela`,
     },
