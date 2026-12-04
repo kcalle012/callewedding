@@ -99,10 +99,15 @@ function buildMessage(recipient, template, env = process.env) {
     if (!env.TWILIO_EMAIL_FROM) throw new Error('Missing env TWILIO_EMAIL_FROM');
     const from = { address: env.TWILIO_EMAIL_FROM };
     if (env.TWILIO_EMAIL_FROM_NAME) from.name = env.TWILIO_EMAIL_FROM_NAME;
+    if (!env.SITE_URL) throw new Error('Missing env SITE_URL (your public site, e.g. https://callewedding.com)');
+    const siteUrl = env.SITE_URL.replace(/\/+$/, '');
     return {
       from,
       to: [{ address: recipient.email }],
-      content: { subject: template.email.subject, html: toHtml(template.email.text(recipient)) },
+      content: {
+        subject: template.email.subject,
+        html: toHtml(template.email.text({ ...recipient, siteUrl })),
+      },
     };
   }
 
