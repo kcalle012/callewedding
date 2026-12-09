@@ -8,13 +8,15 @@ import SongSearch from './SongSearch';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:5002';
 
-// Steps: 1=email lookup, 2=guest selection, 3=event selection, 5=details+submit
+// Steps: 1=phone lookup, 2=guest selection, 3=event selection, 5=details+submit
 
 function EventPage() {
   const { siteConfig, t, locale } = useLanguage();
   const [step, setStep] = useState(1);
 
-  // Step 1 — email lookup
+  // Step 1 — phone lookup
+  const [countryCode, setCountryCode] = useState('+1');
+  const [phoneInput, setPhoneInput] = useState('');
   const [emailInput, setEmailInput] = useState('');
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState('');
@@ -102,18 +104,18 @@ function EventPage() {
 
   // ── Step handlers ─────────────────────────────────────────────────────────
 
-  // Step 1: look up email
-  const handleEmailLookup = async (e) => {
+  // Step 1: look up phone
+  const handlePhoneLookup = async (e) => {
     e.preventDefault();
     setLookupError('');
     setLookupLoading(true);
     try {
       const res = await fetch(
-        `${BACKEND_URL}/rsvp/lookup?email=${encodeURIComponent(emailInput.trim())}`
+        `${BACKEND_URL}/rsvp/lookup?phone=${encodeURIComponent(phoneInput.trim())}&countryCode=${encodeURIComponent(countryCode)}`
       );
       const data = await res.json();
       if (!res.ok || !data.success) {
-        setLookupError(data.message || t('rsvp.notFound'));
+        setLookupError(res.status === 404 ? t('rsvp.notFound') : (data.message || t('rsvp.notFound')));
         return;
       }
       // Initialise all names as selected (attending) by default
@@ -151,11 +153,10 @@ function EventPage() {
   // Step 5: final submit
   const handleFormSubmit = async (e) => {
     e.preventDefault();
-    const countryCode = e.target.countryCode.value.trim();
-    const contact = e.target.contact.value.trim();
-    const notifyOptIn = e.target.notifyOptIn.checked;
+    const email = (e.target.email ? e.target.email.value : emailInput).trim();
+    const notifyOptIn = e.target.notifyOptIn ? e.target.notifyOptIn.checked : false;
 
-    if (!countryCode || !contact) {
+    if (!email) {
       alert(t('rsvp.fillRequired'));
       return;
     }
@@ -166,7 +167,10 @@ function EventPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: emailInput.trim(),
+          email,
+          phone: phoneInput.trim(),
+          countryCode,
+          contact: phoneInput.trim(),
           attending: attendingNames,
           declined: declinedNames,
           events: Object.entries(rsvp)
@@ -174,8 +178,6 @@ function EventPage() {
             // Always send the English event name so backend data stays consistent
             .map(([id]) => enSiteConfig.events.events.find((ev) => ev.id === Number(id))?.name)
             .filter(Boolean),
-          countryCode,
-          contact,
           notifyOptIn,
           dietaryRestrictions,
           song: selectedSong,
@@ -272,27 +274,39 @@ function EventPage() {
             <p className="text-apple-gray-600">{t('rsvp.lookForward')}</p>
           </Card>
 
-        /* ── Step 1: Email lookup ── */
+        /* ── Step 1: Phone lookup ── */
         ) : step === 1 ? (
           <Card className="max-w-md mx-auto p-8">
             <h3 className="text-2xl font-semibold text-apple-gray-900 mb-2 text-center">
               {t('rsvp.findInvite')}
             </h3>
             <p className="text-sm text-apple-gray-600 mb-6 text-center">
-              {t('rsvp.enterEmail')}
+              {t('rsvp.enterPhone')}
             </p>
-            <form onSubmit={handleEmailLookup} className="space-y-4">
+            <form onSubmit={handlePhoneLookup} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-apple-gray-700 mb-2">
-                  {t('rsvp.email')}
+                  {t('rsvp.phone')}
                 </label>
-                <Input
-                  type="email"
-                  value={emailInput}
-                  onChange={(e) => { setEmailInput(e.target.value); setLookupError(''); }}
-                  placeholder="you@example.com"
-                  required
-                />
+                <div className="flex gap-2">
+                  <select
+                    value={countryCode}
+                    onChange={(e) => { setCountryCode(e.target.value); setLookupError(''); }}
+                    className="px-4 py-3 rounded-xl border border-apple-gray-200 focus:ring-2 focus:ring-apple-blue-500 text-sm"
+                    required
+                  >
+                    <option value="+1">+1 ({t('rsvp.usa')})</option>
+                    <option value="+593">+593 ({t('rsvp.ecuador')})</option>
+                  </select>
+                  <Input
+                    type="tel"
+                    value={phoneInput}
+                    onChange={(e) => { setPhoneInput(e.target.value); setLookupError(''); }}
+                    placeholder={t('rsvp.phonePlaceholder')}
+                    className="flex-1"
+                    required
+                  />
+                </div>
                 {lookupError && (
                   <p className="mt-2 text-sm text-red-600">{lookupError}</p>
                 )}
@@ -492,28 +506,19 @@ function EventPage() {
                 )}
               </div>
 
-              {/* Contact Number */}
+              {/* Email Address */}
               <div className="mb-6">
                 <label className="block text-sm font-medium text-apple-gray-700 mb-2">
-                  {t('rsvp.contactNumber')}
+                  {t('rsvp.email')}
                 </label>
-                <div className="flex gap-2">
-                  <select
-                    name="countryCode"
-                    className="px-4 py-3 rounded-xl border border-apple-gray-200 focus:ring-2 focus:ring-apple-blue-500 text-sm"
-                    required
-                  >
-                    <option value="+1">+1 ({t('rsvp.usa')})</option>
-                    <option value="+593">+593 ({t('rsvp.ecuador')})</option>
-                  </select>
-                  <Input
-                    type="tel"
-                    name="contact"
-                    placeholder={t('rsvp.phonePlaceholder')}
-                    className="flex-1"
-                    required
-                  />
-                </div>
+                <Input
+                  type="email"
+                  name="email"
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                  placeholder={t('rsvp.emailPlaceholder')}
+                  required
+                />
                 <label className="flex items-start gap-2 mt-3 text-sm text-apple-gray-600">
                   <input type="checkbox" name="notifyOptIn" className="mt-1" />
                   <span>{t('rsvp.notifyOptIn')}</span>

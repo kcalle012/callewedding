@@ -174,57 +174,30 @@ app.post('/submit-blessing', async (req, res) => {
 });
 
 // ============================================================
-// RSVP — Guest list lookup
-// Sheet "GuestList" columns: A=Email, B=Names (comma-separated)
-// e.g.  john@doe.com  |  John Doe, Jane Doe
-// ============================================================
-app.get('/rsvp/lookup', async (req, res) => {
-  const email = (req.query.email || '').trim().toLowerCase();
-  if (!email) {
-    return res.status(400).json({ success: false, message: 'Email is required.' });
-  }
-
-  try {
-    const response = await sheets.spreadsheets.values.get({
-      spreadsheetId: SPREADSHEET_ID,
-      range: 'GuestList!A:B',
-    });
-
-    const rows = response.data.values || [];
-    const match = rows.find(
-      (row) => row[0] && row[0].trim().toLowerCase() === email
-    );
-
-    if (!match) {
-      return res.status(404).json({ success: false, message: 'Email not found on the guest list.' });
-    }
-
-    const names = (match[1] || '')
-      .split(',')
-      .map((n) => n.trim())
-      .filter(Boolean);
-
-    return res.json({ success: true, names });
-  } catch (error) {
-    console.error('Error looking up guest:', error.message);
-    return res.status(500).json({ success: false, message: 'Failed to look up guest.' });
-  }
-});
-
-// ============================================================
-// RSVP — Submit attendance
-// Upserts sheet "RSVPs": Timestamp | Email | Attending | Declined | Events | Performance |
-//   Contact | Song | Song requested by | Dietary | Phone E.164 | Channel | Notify Opt-In
-// If a row for this email already exists, it is overwritten.
-// ============================================================
-
-// Normalizes the form's country code + phone to E.164 (all numbers are sent by SMS).
-// Only +1 (USA) and +593 (Ecuador) are offered by the form.
+// Phone helper functions
+// Normalizes country code + phone to E.164 (USA: +1, Ecuador: +593).
 // Returns { phone: '', channel: '' } if the number can't be normalized.
+// ============================================================
 function normalizePhone(countryCode, contact) {
-  const cc = String(countryCode || '').replace(/\D/g, '');
+  let cc = String(countryCode || '').replace(/\D/g, '');
   let digits = String(contact || '').replace(/\D/g, '');
-  if (!cc || !digits) return { phone: '', channel: '' };
+  if (!digits) return { phone: '', channel: '' };
+
+  if (!cc) {
+    if (digits.startsWith('593') && digits.length >= 11) {
+      cc = '593';
+      digits = digits.slice(3);
+    } else if (digits.startsWith('1') && digits.length === 11) {
+      cc = '1';
+      digits = digits.slice(1);
+    } else if (digits.length === 10) {
+      cc = '1';
+    } else if (digits.length === 9 && digits.startsWith('9')) {
+      cc = '593';
+    } else if (digits.length === 10 && digits.startsWith('09')) {
+      cc = '593';
+    }
+  }
 
   if (cc === '593') {
     if (digits.startsWith('593')) digits = digits.slice(3);
@@ -245,8 +218,82 @@ function normalizePhone(countryCode, contact) {
   return { phone: '', channel: '' };
 }
 
+function phonesMatch(phoneA, phoneB, countryCodeA = '', countryCodeB = '') {
+  if (!phoneA || !phoneB) return false;
+  const digitsA = String(phoneA).replace(/\D/g, '');
+  const digitsB = String(phoneB).replace(/\D/g, '');
+  if (!digitsA || !digitsB) return false;
+  if (digitsA === digitsB) return true;
+
+  const e164A = normalizePhone(countryCodeA, phoneA).phone || normalizePhone('', phoneA).phone;
+  const e164B = normalizePhone(countryCodeB, phoneB).phone || normalizePhone('', phoneB).phone;
+  if (e164A && e164B && e164A === e164B) return true;
+
+  // Check US 10 vs 11 digits (e.g. 15551234567 vs 5551234567)
+  const usA = digitsA.length === 11 && digitsA.startsWith('1') ? digitsA.slice(1) : digitsA;
+  const usB = digitsB.length === 11 && digitsB.startsWith('1') ? digitsB.slice(1) : digitsB;
+  if (usA.length === 10 && usB.length === 10 && usA === usB) return true;
+
+  // Check Ecuador (9 digits starting with 9 vs 09XXXXXXXX vs 5939XXXXXXXX)
+  const ecA = digitsA.startsWith('593') ? digitsA.slice(3) : digitsA.replace(/^0+/, '');
+  const ecB = digitsB.startsWith('593') ? digitsB.slice(3) : digitsB.replace(/^0+/, '');
+  if (ecA.length === 9 && ecB.length === 9 && ecA === ecB) return true;
+
+  return false;
+}
+
+// ============================================================
+// RSVP — Guest list lookup
+// Sheet "GuestList" columns: A=Phone, B=Names (comma-separated)
+// e.g.  +15551234567  |  John Doe, Jane Doe
+// ============================================================
+app.get('/rsvp/lookup', async (req, res) => {
+  const phone = (req.query.phone || req.query.contact || '').trim();
+  const countryCode = (req.query.countryCode || '').trim();
+  const email = (req.query.email || '').trim().toLowerCase();
+
+  if (!phone && !email) {
+    return res.status(400).json({ success: false, message: 'Phone number is required.' });
+  }
+
+  try {
+    const response = await sheets.spreadsheets.values.get({
+      spreadsheetId: SPREADSHEET_ID,
+      range: 'GuestList!A:B',
+    });
+
+    const rows = response.data.values || [];
+    const match = rows.find((row) => {
+      if (!row[0]) return false;
+      if (phone && phonesMatch(row[0], phone, '', countryCode)) return true;
+      if (email && row[0].trim().toLowerCase() === email) return true;
+      return false;
+    });
+
+    if (!match) {
+      return res.status(404).json({ success: false, message: 'Could not find reservation, please reach out to Kevin or Gabriela.' });
+    }
+
+    const names = (match[1] || '')
+      .split(',')
+      .map((n) => n.trim())
+      .filter(Boolean);
+
+    return res.json({ success: true, names });
+  } catch (error) {
+    console.error('Error looking up guest:', error.message);
+    return res.status(500).json({ success: false, message: 'Failed to look up guest.' });
+  }
+});
+
+// ============================================================
+// RSVP — Submit attendance
+// Upserts sheet "RSVPs": Timestamp | Email | Attending | Declined | Events | Performance |
+//   Contact | Song | Song requested by | Dietary | Phone E.164 | Channel | Notify Opt-In
+// If a row for this guest already exists, it is overwritten.
+// ============================================================
 app.post('/rsvp/submit', async (req, res) => {
-  const { email, attending, declined, events, performance, countryCode, contact, notifyOptIn, dietaryRestrictions, song, songNote } = req.body;
+  const { email, phone: rsvpPhone, countryCode, contact, attending, declined, events, performance, notifyOptIn, dietaryRestrictions, song, songNote } = req.body;
 
   if (!email || !Array.isArray(attending) || !Array.isArray(declined)) {
     return res.status(400).json({ success: false, message: 'Invalid payload.' });
@@ -290,25 +337,31 @@ app.post('/rsvp/submit', async (req, res) => {
     });
 
     const rows = existing.data.values || [];
-    // Row index in the sheet (1-based); row 1 is the header
-    const existingRowIndex = rows.findIndex(
-      (row) => row[1] && row[1].trim().toLowerCase() === email.trim().toLowerCase()
-    );
+    const activePhone = contact || rsvpPhone || '';
+    const { phone: normalizedPhone, channel } = normalizePhone(countryCode, activePhone);
 
-    const { phone, channel } = normalizePhone(countryCode, contact);
+    // Row index in the sheet (1-based); row 1 is the header
+    const existingRowIndex = rows.findIndex((row) => {
+      const rowEmail = (row[1] || '').trim().toLowerCase();
+      const rowPhone = (row[10] || row[6] || '').trim();
+      if (email && rowEmail && rowEmail === email.trim().toLowerCase()) return true;
+      if (activePhone && rowPhone && phonesMatch(rowPhone, activePhone, '', countryCode)) return true;
+      return false;
+    });
+
     const newRow = [
       new Date().toLocaleString(),
-      email,
+      email.trim(),
       attending.join(', '),
       declined.join(', '),
       Array.isArray(events) ? events.join(', ') : (events || ''),
       performance ? 'Yes' : 'No',
-      contact ? `${countryCode || ''} ${contact}`.trim() : '',
+      activePhone ? `${countryCode || ''} ${activePhone}`.trim() : '',
       songSummary,
       songRequestedBy,
       (dietaryRestrictions || '').trim(),
       // Leading apostrophe forces text under USER_ENTERED so Sheets keeps the "+"
-      phone ? `'${phone}` : '',
+      normalizedPhone ? `'${normalizedPhone}` : (activePhone ? `'${activePhone}` : ''),
       channel,
       notifyOptIn === true ? 'Yes' : 'No',
     ];
