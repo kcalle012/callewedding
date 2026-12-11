@@ -187,7 +187,7 @@ const es = {
       {
         ...en.weddingParty.groomsmen[0],
         role: 'Padrino Principal',
-        bio: `Ryan, o Santi como le decimos con cariño, es cinco años mayor que Kevin. Desde pequeños,
+        bio: `Ryan, o Santi como le decimos con cariño, es cinco años menor que Kevin. Desde pequeños,
               siempre jugaron fútbol y música juntos, e incluso compartieron habitación por mucho tiempo.
               Aunque ha habido momentos difíciles, su hermandad ha superado todo lo que la vida les ha puesto
               en el camino, y pase lo que pase, saben que pueden contar y apoyarse el uno en el otro.

@@ -293,7 +293,7 @@ const siteConfig = {
       {
         name: "Jennifer Arroyo",
         role: "Bridesmaid",
-        image: "/jenny.jpeg",
+        image: "/jenny.jpg",
         bio: `Jennifer, or Jenny, has been a part of Gabi's life for a while now, growing
         up alongside her and Nana. Her dad was Gabi's first soccer coach, while Jenny was
         Nana's first soccer teammate. Watching both Jenny and Nana grow up and achieve
@@ -308,7 +308,7 @@ const siteConfig = {
         role: "Best Man",
         image: "/santi.jpg", // Replace with actual photo
         bio: `Ryan, or Santi as we affectionately call him,
-              is five years older than Kevin. Growing up,
+              is five years younger than Kevin. Growing up,
               they always played soccer and music together and
               even shared a room for a long time. While
               there have been some downs, their brotherhood has transcended
