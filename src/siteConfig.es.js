@@ -46,18 +46,18 @@ const es = {
     howWeMet: {
       ...en.ourStory.howWeMet,
       title: 'Cómo Nos Conocimos',
-      story: `La historia de nuestras familias se remonta a Ecuador, donde nuestros padres crecieron en Cuenca.
-                Después, ambos emigraron a los Estados Unidos y formaron sus familias. Fue
+      story: `La historia de nuestras familias se remonta a Ecuador, donde nuestros dos padres crecieron en Cuenca.
+                Desde entonces, ambos emigraron a los Estados Unidos y formaron sus familias. Fue
                 a través de la iglesia que nuestras familias se encontraron, y desde que tenemos memoria
-                hemos estado presentes en la vida del otro desde la escuela primaria.`,
+                hemos estado presentes en la vida del otro, desde la escuela primaria.`,
     },
     proposal: {
       ...en.ourStory.proposal,
       title: 'La Propuesta',
-      story: `Nos comprometimos en noviembre de 2025, cuando salimos a pasar el día en la ciudad de Nueva York. De regreso en casa, amigos y
+      story: `Nos comprometimos en noviembre de 2025, después de salir a pasar el día en la ciudad de Nueva York. De regreso en casa, amigos y
           familiares ayudaron a preparar la propuesta. Después de un día increíble explorando la ciudad y terminando con una cena,
           ¡hubo una sorpresa más! Kevin le propuso matrimonio, y nuestras familias se unieron poco después para abrazarnos y celebrar el momento.
-          Desde entonces hemos esperado con ilusión construir nuestra vida juntos.`,
+          Desde entonces, hemos esperado con ilusión construir nuestra vida juntos.`,
     },
     memories: {
       ...en.ourStory.memories,
@@ -140,26 +140,105 @@ const es = {
       {
         ...en.weddingParty.bridesmaids[0],
         role: 'Dama de Honor Principal',
-        bio: 'Breve biografía de esta persona',
+        bio: `Adriana, o Nana, es la hermana menor de Gabi, con dos años de diferencia entre ellas.
+              A lo largo de los años, han compartido muchos gustos, desde las muñecas hasta One Direction
+              y sus carreras. Al crecer lado a lado, han compartido incontables recuerdos, risas y logros,
+              haciendo de su hermandad un dulce y constante recordatorio de que, sin importar a dónde las
+              lleve la vida, siempre se tendrán la una a la otra.`,
       },
       {
         ...en.weddingParty.bridesmaids[1],
-        name: 'Dama de Honor 2',
         role: 'Dama de Honor',
-        bio: 'Breve biografía de esta persona',
+        bio: `Camila es la hermana menor de Kevin y como una segunda hermanita para Gabi. Como las familias
+              Herrera y Calle crecieron juntas en la iglesia, Gabi ha visto a Cami pasar de ser la niña con
+              tacones a ser una estudiante universitaria y dama de honor, un hito más
+              que nuestras familias comparten.`,
+      },
+      {
+        ...en.weddingParty.bridesmaids[2],
+        role: 'Dama de Honor',
+        bio: `Sarah es amiga de Gabi de la universidad, a quien conoció a través de Kevin. El primer día que
+              se conocieron, Sarah le preguntó a Gabi si quería un kebab y abrió su mochila para ofrecerle uno.
+              Fue el encuentro más memorable que Gabi ha tenido.`,
+      },
+      {
+        ...en.weddingParty.bridesmaids[3],
+        role: 'Dama de Honor',
+        bio: `Bowie es amiga de Gabi de la universidad, a quien conoció a través de Kevin y Sarah. Se conocieron
+              cuando Gabi conoció a todo el grupo de amigos universitarios de Kevin en un Chili's cerca de MSU,
+              y desde entonces han sido amigas.`,
+      },
+      {
+        ...en.weddingParty.bridesmaids[4],
+        role: 'Dama de Honor',
+        bio: `Karizma y Gabi se conocieron como compañeras de trabajo en 2022. Después de compartir salones
+              de clase durante tres años y pasar más tiempo juntas fuera del trabajo, pronto se hicieron amigas.`,
+      },
+      {
+        ...en.weddingParty.bridesmaids[5],
+        role: 'Dama de Honor',
+        bio: `Jennifer, o Jenny, ha sido parte de la vida de Gabi desde hace mucho tiempo, creciendo junto a ella
+              y a Nana. Su papá fue el primer entrenador de fútbol de Gabi, mientras que Jenny fue la primera
+              compañera de equipo de Nana. Ver a Jenny y a Nana crecer y alcanzar grandes logros juntas ha sido
+              agridulce, lo que hace aún más especial tenerlas a ambas al lado de Gabi en el gran día.`,
       },
     ],
     groomsmen: [
       {
         ...en.weddingParty.groomsmen[0],
         role: 'Padrino Principal',
-        bio: 'Ryan, o Santi como le decimos con cariño, le lleva cinco años a Kevin. Desde pequeños, siempre jugaron fútbol y música juntos.',
+        bio: `Ryan, o Santi como le decimos con cariño, es cinco años mayor que Kevin. Desde pequeños,
+              siempre jugaron fútbol y música juntos, e incluso compartieron habitación por mucho tiempo.
+              Aunque ha habido momentos difíciles, su hermandad ha superado todo lo que la vida les ha puesto
+              en el camino, y pase lo que pase, saben que pueden contar y apoyarse el uno en el otro.
+              Kevin está muy orgulloso de él, pues tiene la meta de convertirse en cirujano, y si hay alguien
+              inteligente, decidido y enfocado en sus metas para lograr estos grandes sueños, Kevin sabe que es Santi.`,
       },
       {
         ...en.weddingParty.groomsmen[1],
-        name: 'Padrino 2',
         role: 'Padrino',
-        bio: 'Breve biografía de esta persona',
+        bio: `Técnicamente, Emilio es primo del papá de Kevin, pero Kevin siempre lo ha considerado más que un primo,
+              más bien como un hermano. Aunque solía llorar para que su mamá fuera a recogerlo de las pijamadas,
+              ha crecido para convertirse en una persona brillante, compasiva y confiable. Aunque Emilio es menor
+              que Kevin, junto con Santi, Kevin y las apariciones ocasionales de Alan, han compartido muchos recuerdos.`,
+      },
+      {
+        ...en.weddingParty.groomsmen[2],
+        role: 'Padrino',
+        bio: `Si fuera por Erick, él sería quien usaría el vestido de novia (es broma, Erick). Uno de los primeros
+              recuerdos que Kevin tiene de Erick es en el funeral de su papá, donde la mamá de Erick le pidió a Kevin
+              que por favor cuidara de Erick. Aunque al principio no se llevaban bien, hoy Erick y Kevin se motivan
+              mutuamente a ser mejores y más fuertes, y se exigen cuentas el uno al otro. Erick aspira a convertirse
+              en abogado, y al ver el crecimiento de la persona en la que Erick se ha convertido, Kevin sabe que
+              puede lograrlo.`,
+      },
+      {
+        ...en.weddingParty.groomsmen[3],
+        role: 'Padrino',
+        bio: `Kevin realmente no pensaba que haría muchos amigos en la universidad y no conectó con nadie hasta su
+              penúltimo año. Eventualmente, Criss (por una extraña coincidencia) terminó tomando la mayoría de las
+              clases con Kevin porque ambos estudiaban Ciencias de la Computación. Al principio se unieron por su amor
+              a los datos curiosos y a la comida, pero por otra extraña coincidencia, también terminaron en el mismo
+              equipo en IBM. Kevin aprecia la amistad y los recuerdos y logros que han compartido juntos, y espera
+              compartir muchos más.`,
+      },
+      {
+        ...en.weddingParty.groomsmen[4],
+        role: 'Padrino',
+        bio: `Cristian le presentó a Norke a Kevin, pero la primera vez que realmente salieron fue para comer
+              soul food. Debió haber algo en esa comida, porque desde entonces, Norke y Kevin han compartido una gran
+              amistad, tanto entre ellos como dentro del grupo de amigos de Ciencias de la Computación de MSU. Hay
+              muchas cosas que Kevin puede decir sobre Norke, pero lo primero que viene a su mente es lo genial que
+              es conversar con él sobre cualquier cosa, tanto seria como no tan seria.`,
+      },
+      {
+        ...en.weddingParty.groomsmen[5],
+        role: 'Padrino',
+        bio: `Logisan, o Logi, ha sido uno de los mejores amigos de Kevin desde el séptimo grado en St. Benedict's Prep.
+              Aunque la vida después de graduarse fue una locura, su amistad ha resistido el paso del tiempo. Aunque
+              no hablan todos los días, cada vez que se juntan retoman todo como en sus días en St. Benedict's. Logi
+              siempre ha sido alguien a quien Kevin puede llamar para hablar de cualquier cosa que esté pasando en sus
+              vidas, y recientemente, Kevin ha estado cargando a Logi como su compañero de scramble en el golf ;)`,
       },
     ],
   },

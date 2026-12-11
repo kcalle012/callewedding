@@ -54,7 +54,7 @@ const siteConfig = {
     ],
     custom: [
       { name: "Mass", description: "Mass will happen at 3:00pm at St. Peter's Roman Catholic Church in Belleville, NJ", dressCode: "Formal" },
-      { name: "Reception", description: "Reception will take place at Il Villagio at 6:00pm", dressCode: "Fornal"}
+      { name: "Reception", description: "Reception will take place at Il Villaggio at 6:00pm", dressCode: "Formal" }
     ], // User defines their own events
   },
 
@@ -88,30 +88,30 @@ const siteConfig = {
       name: "Kevin's Story",
       image: "/IMG_4144.jpg", // Replace with your photo
       story: `Kevin was born in Newark, NJ and was raised mostly in Belleville.
-                His family consists of his family including his father (Juan Calle), his mother (Diana Calle),
-                his brother (Ryan Calle), and his sister (Camila Calle)`,
+                His family consists of his father (Juan Calle), his mother (Diana Calle),
+                his brother (Ryan Calle), and his sister (Camila Calle).`,
     },
     partner2Story: {
       name: "Gabriela's Story",
-      image: "/IMG_4146.jpg", // Replace with your photo
-      story: `Gabriela was born in Newark, NJ and was rasied mostly in Newark. Her family consists of her father (Cesar Herrera),
-          her mother (Ruth Herrera), her brothers (Cesar "Jr" Herrera and Daniel Herrera), and her sister (Adriana Herrera)`,
+      image: "/gabi.jpeg", // Replace with your photo
+      story: `Gabriela was born in Newark, NJ and was raised mostly in Newark. Her family consists of her father (Cesar Herrera),
+          her mother (Ruth Herrera), her brothers (Cesar "Jr" Herrera and Daniel Herrera), and her sister (Adriana Herrera).`,
     },  
     howWeMet: {
       enabled: true,
       title: "How We Met",
       story: `Our families' history goes back to Ecuador, where both of our fathers grew up in Cuenca.
-                Since then, they both immigrated to the United States, and raised their families. It was
-                through the church that their families found each other, and since as long as we can remember
-                we have been in each others lives since elementary school.`,
+                Since then, they both immigrated to the United States and raised their families. It was
+                through the church that our families found each other, and for as long as we can remember
+                we have been in each other's lives, since elementary school.`,
     },
     proposal: {
       enabled: true,
       title: "The Proposal",
-      story: `We got engaged in November of 2025, where we went out for a day in New York City. Back at home, friends and
-          family help set up the proposal. After an amazing day of exploring the city and wrapping the day up with dinner
-          there was one more suprise! Kevin proposed, and our families joined soon after to embrace and celebrate the moment.
-          Since then we have been looking forward to doing life together.`,
+      story: `We got engaged in November of 2025, after going out for a day in New York City. Back at home, friends and
+          family helped set up the proposal. After an amazing day of exploring the city and wrapping it up with dinner,
+          there was one more surprise! Kevin proposed, and our families joined soon after to embrace us and celebrate the moment.
+          Since then, we have been looking forward to doing life together.`,
       image: "/_DS21024_Original.jpg", // Optional proposal photo
     },
     memories: {
@@ -120,7 +120,15 @@ const siteConfig = {
         "/apple-farm.png",
         "/coldplay.png",
         "/graduation.png",
-        "/tulip-farm.png",
+        "/bts.jpeg",
+        "/mall.jpeg",
+        "/ecua-1.jpeg",
+        "/ecua-2.jpeg",
+        "/ecua-3.jpeg",
+        "/nyc.jpeg",
+        "/train.jpeg",
+        "/jhope.jpeg",
+        "/jhope-2.jpeg",
       ],
     },
     milestones: [
@@ -136,7 +144,7 @@ const siteConfig = {
       },
       {
         date: "2026-01-13",
-        title: "Graduated college!",
+        title: "We graduated college!",
         description: "We were both fortunate to share our graduation on the same day!",
       },
       {
@@ -233,30 +241,150 @@ const siteConfig = {
       {
         name: "Adriana Herrera",
         role: "Maid of Honor",
-        image: "/images/partner1.svg", // Replace with actual photo
-        bio: "Short bio about this person",
+        image: "/nana.jpeg", // Replace with actual photo
+        bio: `Adriana, or Nana, is Gabi's little sister, with a two-year
+              age gap between them. Over the years, they have bonded over many
+              things, from dolls to One Direction to their careers.
+              Having grown up side by side, they have shared countless memories,
+              laughs, and milestones, making their sisterhood a sweet, constant
+              reminder that no matter where life takes them, they'll always have
+              each other.
+        `,
       },
       {
-        name: "Bridesmaid 2",
+        name: "Camila Calle",
         role: "Bridesmaid",
-        image: "/images/partner2.svg",
-        bio: "Short bio about this person",
+        image: "/cami.jpeg",
+        bio: `Camila is Kevin's youngest sibling and like a second little sister to
+              Gabi. Since the Herreras and the Calles grew up together in the church,
+              Gabi has seen Cami grow up from the little girl in heels to now a
+              college student and a bridesmaid, making this another milestone for
+              their families to share.
+        `,
+      },
+      {
+        name: "Sarah Al Zahiri",
+        role: "Bridesmaid",
+        image: "/sarah.jpeg",
+        bio: `Sarah is Gabi's college friend, whom she met through Kevin.
+              The first day they met, Sarah asked Gabi if she wanted a kebab and opened
+              her backpack to offer her one. It was the most memorable encounter
+              Gabi ever had.
+        `,
+      },
+      {
+        name: "Bowie Lee",
+        role: "Bridesmaid",
+        image: "/bowie.jpeg",
+        bio: `Bowie is Gabi's college friend, whom she met through Kevin and Sarah.
+        They first met when Gabi met Kevin's whole college friend group at a Chili's
+        near MSU, and they have been friends ever since.
+        `,
+      },
+      {
+        name: "Karizma Antigua",
+        role: "Bridesmaid",
+        image: "/karizma.jpeg",
+        bio: `Karizma and Gabi met as co-workers in 2022. After sharing classrooms
+        for three years and spending more time together outside of work, they
+        quickly became friends.
+        `,
+      },
+      {
+        name: "Jennifer Arroyo",
+        role: "Bridesmaid",
+        image: "/jenny.jpeg",
+        bio: `Jennifer, or Jenny, has been a part of Gabi's life for a while now, growing
+        up alongside her and Nana. Her dad was Gabi's first soccer coach, while Jenny was
+        Nana's first soccer teammate. Watching both Jenny and Nana grow up and achieve
+        big milestones together has been bittersweet, making it so much more special to
+        have them both at Gabi's side on the big day.
+        `,
       },
     ],
     groomsmen: [
       {
-        name: "Ryan Calle",
+        name: "Ryan Santiago Calle",
         role: "Best Man",
         image: "/santi.jpg", // Replace with actual photo
-        bio: `Ryan, or Santi as we call him affectionately, 
-              has a five year difference with Kevin. Growing up, 
-              they both always played soccer and music together.`,
+        bio: `Ryan, or Santi as we affectionately call him,
+              is five years older than Kevin. Growing up,
+              they always played soccer and music together and
+              even shared a room for a long time. While
+              there have been some downs, their brotherhood has transcended
+              anything life threw at them, and no matter what happens,
+              they know they can rely on and support one another.
+              Kevin is very proud of him, as he has the goal of becoming a surgeon,
+              and if there is anyone smart, driven, and goal-oriented
+              enough to achieve these big dreams, Kevin knows it is Santi.
+        `,
       },
       {
-        name: "Groomsman 2",
+        name: "Emilio Calle",
         role: "Groomsman",
-        image: "/images/partner2.svg",
-        bio: "Short bio about this person",
+        image: "/emilio.PNG",
+        bio: `Emilio is technically Kevin's father's cousin, but Kevin has
+        always considered Emilio more than a cousin, more like a brother.
+        Although he used to cry for his mom to pick him up from sleepovers, he has
+        grown up to become a bright, compassionate, and dependable person. Even
+        though Emilio is younger than Kevin, together with Santi, Kevin, and the occasional
+        cameo from Alan, they have shared many memories.
+        `,
+      },
+      {
+        name: "Erick Garcia",
+        role: "Groomsman",
+        image: "/erick.jpeg",
+        bio: `If it were up to Erick, he would be the one wearing the wedding dress (just
+        kidding, Erick). One of the earliest memories Kevin has of Erick is
+        at his father's funeral, where Erick's mom asked Kevin to please look
+        after Erick. Although they did not get along at first, today Erick and
+        Kevin motivate each other to become better and stronger, and hold each
+        other accountable. Erick aspires to become a lawyer, and after
+        seeing the growth of the person Erick has become, Kevin knows
+        that he can do it.
+        `,
+      },
+      {
+        name: "Cristian Perez",
+        role: "Groomsman",
+        image: "/Criss.jpeg",
+        bio: `Kevin did not really think he would make many friends at college
+        and did not really connect with anyone until his second-to-last year.
+        Eventually, Criss (by some weird coincidence) ended up taking most classes
+        with Kevin because they were both Computer Science majors. They initially
+        bonded over their love of random trivia and food, but by another weird
+        coincidence, they also ended up on the same team at IBM. Kevin appreciates
+        the friendship and the memories and milestones they have shared together, and
+        he is looking forward to sharing many more.
+        `,
+      },
+      {
+        name: "Norke Pakhrin",
+        role: "Groomsman",
+        image: "/norke.jpeg",
+        bio: `Norke was introduced to Kevin by Cristian, but the first time they really
+        hung out was over some soul food. There must have been something in that
+        soul food, because ever since, Norke and Kevin have shared a great friendship,
+        both one-on-one and within the MSU Computer Science friend group. There are many
+        things Kevin can say about Norke, but the first thing that comes to mind
+        is how great it is to have conversations with him about
+        anything, both serious and unserious.
+        `,
+      },
+      {
+        name: "Logisan Lorance",
+        role: "Groomsman",
+        image: "/logi.jpeg",
+        bio: `Logisan, or Logi, has been one of Kevin's closest friends since 7th grade at
+        St. Benedict's Prep.
+        Although life after graduating was crazy, their friendship has stood the test
+        of time. Even though they do not speak on a day-to-day basis, every time they
+        get together, they pick right back up from their time at St. Benedict's.
+        Logi has always been someone Kevin can pick up the phone and talk to about
+        anything going on in their lives, and most recently, Kevin has been carrying Logi
+        as his scramble partner in golf ;)
+        `,
       },
     ],
   },
@@ -343,7 +471,7 @@ const siteConfig = {
       },
       {
         title: "Can I bring a plus one?",
-        content: "Your plus ones are included in the RSVP section of this website. Simply check off which plus ones you want to bring if you have the option",
+        content: "Your plus ones are included in the RSVP section of this website. Simply check off which plus ones you want to bring, if you have the option.",
       },
       {
         title: "Will there be parking?",

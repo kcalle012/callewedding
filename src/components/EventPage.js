@@ -148,7 +148,14 @@ function EventPage() {
     attendingMass && attendingReception ? t('rsvp.attendMassReception')
     : attendingMass ? t('rsvp.attendMass')
     : attendingReception ? t('rsvp.attendReception')
-    : '';
+    : t('rsvp.notAttendingWedding');
+  const attendingAnyEvent = attendingMass || attendingReception;
+
+  // Moving on without selecting any event means declining the wedding, so confirm first
+  const handleEventsNext = () => {
+    if (!attendingAnyEvent && !window.confirm(t('rsvp.confirmNotAttending'))) return;
+    setStep(5);
+  };
 
   // Step 5: final submit
   const handleFormSubmit = async (e) => {
@@ -466,14 +473,12 @@ function EventPage() {
               ))}
             </div>
             <div className="text-center mt-10">
-              {attendanceText && (
-                <p className="text-apple-gray-700 font-medium mb-4">{attendanceText}</p>
-              )}
+              <p className="text-apple-gray-700 font-medium mb-4">{attendanceText}</p>
               <div className="flex justify-center gap-4">
                 <Button variant="secondary" size="lg" onClick={() => setStep(2)}>
                   {t('common.back')}
                 </Button>
-                <Button variant="primary" size="lg" onClick={() => setStep(5)}>
+                <Button variant="primary" size="lg" onClick={handleEventsNext}>
                   {t('common.next')}
                 </Button>
               </div>

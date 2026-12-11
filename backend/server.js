@@ -356,7 +356,8 @@ app.post('/rsvp/submit', async (req, res) => {
       declined.join(', '),
       Array.isArray(events) ? events.join(', ') : (events || ''),
       performance ? 'Yes' : 'No',
-      activePhone ? `${countryCode || ''} ${activePhone}`.trim() : '',
+      // Leading apostrophe stops Sheets from parsing "+1 973..." as a formula (#ERROR!)
+      activePhone ? `'${countryCode || ''} ${activePhone}`.trim() : '',
       songSummary,
       songRequestedBy,
       (dietaryRestrictions || '').trim(),
@@ -366,24 +367,17 @@ app.post('/rsvp/submit', async (req, res) => {
       notifyOptIn === true ? 'Yes' : 'No',
     ];
 
-    if (existingRowIndex !== -1) {
-      // Overwrite the existing row (existingRowIndex is 0-based; sheet rows are 1-based)
-      const sheetRow = existingRowIndex + 1;
-      await sheets.spreadsheets.values.update({
-        spreadsheetId: SPREADSHEET_ID,
-        range: `RSVPs!A${sheetRow}:M${sheetRow}`,
-        valueInputOption: 'USER_ENTERED',
-        requestBody: { values: [newRow] },
-      });
-    } else {
-      // No existing entry — append a new row
-      await sheets.spreadsheets.values.append({
-        spreadsheetId: SPREADSHEET_ID,
-        range: 'RSVPs!A:M',
-        valueInputOption: 'USER_ENTERED',
-        requestBody: { values: [newRow] },
-      });
-    }
+    // Overwrite the existing row, or write to the first row after the last one read.
+    // An explicit A:M range is used instead of values.append, whose "table detection"
+    // can shift new rows to the right when other columns (e.g. Email Status) have data.
+    // existingRowIndex is 0-based; sheet rows are 1-based.
+    const sheetRow = existingRowIndex !== -1 ? existingRowIndex + 1 : rows.length + 1;
+    await sheets.spreadsheets.values.update({
+      spreadsheetId: SPREADSHEET_ID,
+      range: `RSVPs!A${sheetRow}:M${sheetRow}`,
+      valueInputOption: 'USER_ENTERED',
+      requestBody: { values: [newRow] },
+    });
 
     // Confirmation email on every RSVP submission where someone is attending.
     // A failed email never fails the RSVP.
