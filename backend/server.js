@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const cors = require('cors');
 const spotify = require('./spotify');
-const { sendRsvpConfirmation } = require('./rsvpEmail');
+const { sendRsvpConfirmation, sendRsvpAdminNotification } = require('./rsvpEmail');
 
 const app = express();
 const PORT = process.env.PORT || 5002;
@@ -388,6 +388,28 @@ app.post('/rsvp/submit', async (req, res) => {
       } catch (err) {
         console.error(`RSVP confirmation email failed for ${email.trim()}:`, err.message);
       }
+    }
+
+    // Admin notification email to callewedding27@gmail.com with details of the RSVP.
+    // A failed email never fails the RSVP.
+    try {
+      const id = await sendRsvpAdminNotification({
+        email: email.trim(),
+        attending,
+        declined,
+        events,
+        performance,
+        phone: normalizedPhone || activePhone,
+        countryCode,
+        dietaryRestrictions,
+        song,
+        songNote,
+        notifyOptIn,
+        submittedAt: new Date(),
+      });
+      if (id) console.log(`RSVP notification email sent to admin (${id})`);
+    } catch (err) {
+      console.error('RSVP admin notification email failed:', err.message);
     }
 
     return res.json({
