@@ -21,7 +21,11 @@ async function sendRsvpConfirmation({ email, names }, env = process.env, fetchFn
     console.warn('RSVP confirmation email skipped: TWILIO_EMAIL_FROM is not set.');
     return null;
   }
-  const message = buildMessage({ channel: 'email', email, name: names }, templates.event_details, env);
+  const message = buildMessage(
+    { channel: 'email', email, name: names, confirmedNames: names },
+    templates.event_details,
+    env
+  );
   return sendEmail(message, env.TWILIO_ACCOUNT_SID, env.TWILIO_AUTH_TOKEN, fetchFn);
 }
 

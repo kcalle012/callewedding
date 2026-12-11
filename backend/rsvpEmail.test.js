@@ -47,7 +47,9 @@ describe('rsvpEmail tests', () => {
     const body = JSON.parse(capturedOptions.body);
     assert.equal(body.to[0].address, 'guest@example.com');
     assert.equal(body.from.address, 'updates@callewedding.com');
-  });
+    assert.ok(body.content.html.includes('You have confirmed attendance for Jane Doe.'));
+    assert.ok(body.content.html.includes('Has confirmado la asistencia de Jane Doe.'));
+;   });
 
   test('sendRsvpAdminNotification returns null if TWILIO_EMAIL_FROM is not set', async () => {
     const result = await sendRsvpAdminNotification(

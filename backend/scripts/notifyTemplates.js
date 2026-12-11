@@ -41,9 +41,11 @@ module.exports = {
     email: {
       subject:
         "Event details for Kevin & Gabriela's wedding / Detalles de la boda de Kevin y Gabriela",
-      text: ({ name, siteUrl, sitePassword }) =>
+      text: ({ name, confirmedNames, siteUrl, sitePassword }) =>
         `Hi ${name},\n\n` +
-        `Thank you for your RSVP! Here are the details for our wedding on Saturday, June 19, 2027:\n\n` +
+        `Thank you for your RSVP!` +
+        (confirmedNames ? ` You have confirmed attendance for ${confirmedNames}.` : '') +
+        ` Here are the details for our wedding on Saturday, June 19, 2027:\n\n` +
         `Wedding Mass: 3:00 PM\n` +
         `St. Peter's Roman Catholic Church, Belleville, NJ\n\n` +
         `Reception: 6:00 PM\n` +
@@ -56,7 +58,9 @@ module.exports = {
         `With love,\nKevin & Gabriela` +
         DIVIDER +
         `Hola ${name},\n\n` +
-        `¡Gracias por confirmar tu asistencia! Estos son los detalles de nuestra boda el sábado 19 de junio de 2027:\n\n` +
+        `¡Gracias por confirmar tu asistencia!` +
+        (confirmedNames ? ` Has confirmado la asistencia de ${confirmedNames}.` : '') +
+        ` Estos son los detalles de nuestra boda el sábado 19 de junio de 2027:\n\n` +
         `Misa de Boda: 3:00 PM\n` +
         `St. Peter's Roman Catholic Church, Belleville, NJ\n\n` +
         `Recepción: 6:00 PM\n` +
