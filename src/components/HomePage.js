@@ -79,7 +79,7 @@ function HomePage() {
       {/* ── Hero ── */}
       <div
         id="hero"
-        className="relative w-full h-screen bg-cover bg-top sm:bg-[center_top] flex items-center justify-center overflow-hidden"
+        className="relative w-full h-screen h-dvh bg-cover bg-top sm:bg-[center_top] flex items-center justify-center overflow-hidden"
         style={{ backgroundImage: `url(${siteConfig.homepage.backgroundImage})`, backgroundPositionX: 'calc(50% - 75px)' }}
       >
         {/* Dark overlay */}

@@ -44,15 +44,15 @@ function Countdown({ targetDate, className = '' }) {
   ];
   
   return (
-    <div className={`flex gap-4 justify-center ${className}`}>
+    <div className={`flex gap-2 sm:gap-4 justify-center ${className}`}>
       {timeUnits.map((unit, index) => (
         <div key={index} className="text-center">
-          <div className="bg-white rounded-xl shadow-apple px-6 py-4 min-w-[80px]">
-            <div className="text-3xl font-bold text-apple-gray-900">
+          <div className="bg-white rounded-xl shadow-apple px-3 sm:px-6 py-3 sm:py-4 min-w-[60px] sm:min-w-[80px]">
+            <div className="text-2xl sm:text-3xl font-bold text-apple-gray-900">
               {String(unit.value).padStart(2, '0')}
             </div>
           </div>
-          <div className="mt-2 text-sm text-apple-gray-600 font-medium">
+          <div className="mt-2 text-xs sm:text-sm text-white font-medium">
             {unit.label}
           </div>
         </div>
