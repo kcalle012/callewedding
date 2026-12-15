@@ -255,11 +255,11 @@ const siteConfig = {
         name: "Camila Calle",
         role: "Bridesmaid",
         image: "/cami.jpeg",
-        bio: `Camila is Kevin's youngest sibling and like a second little sister to
-              Gabi. Since the Herreras and the Calles grew up together in the church,
-              Gabi has seen Cami grow up from the little girl in heels to now a
-              college student and a bridesmaid, making this another milestone for
-              their families to share.
+        bio: `Camila is Kevin's youngest sibling and like a second little sister to Gabi.
+        Being that the Herreras and Calles grew up together in the church, Gabi's seen Cami grow up
+        from the little girl in heels to now a college student. Gabi not only is proud to see the bright,
+        independent young woman she is today, but she also looks forward to calling Camila her sister-in-law,
+        even though Camila never needed that title to be considered like a little sister to Gabi.
         `,
       },
       {
@@ -267,22 +267,22 @@ const siteConfig = {
         role: "Bridesmaid",
         image: "/sarah.jpeg",
         bio: `Sarah is Gabi's college friend, having met through Kevin.
-              The first day they met, Sarah asked Gabi if she wanted a kebab and proceeded to 
-              open her backpack to offer her one many. That dau is engrained in Gabi's head as the 
-              funniest and most memorable encounters she's ever had. Their friendship is a classic 
+              The first day they met, Sarah asked Gabi if she wanted a kebab and proceeded to
+              open her backpack to offer her one. That day is ingrained in Gabi's head as one of the
+              funniest and most memorable encounters she's ever had. Their friendship is a classic
               case of the 'extrovert adopts introvert', with Sarah making spontaneous plans and
-              Gabi always happy to tag along
+              Gabi always happy to tag along.
         `,
       },
       {
         name: "Bowie Lee",
         role: "Bridesmaid",
         image: "/bowie.jpeg",
-        bio: `Bowie is Gabi’s college friend, having met through Kevin and Sarah. They first met when
-        Gabi joined Kevin’s college friend group at a Chili’s near MSU, and they have been friends since. 
-        It didn’t take long for Sarah, Bowie, and Gabi to become their own little trio especially since their 
-        significant others were also close friends. Whether it is a girls’ hangout or triple date, there is 
-        never a shortage of laughter (and food) when they’re together.
+        bio: `Bowie is Gabi's college friend, having met through Kevin and Sarah. They first met when
+        Gabi joined Kevin's college friend group at a Chili's near MSU, and they have been friends since.
+        It didn't take long for Sarah, Bowie, and Gabi to become their own little trio, especially since their
+        significant others were also close friends. Whether it is a girls' hangout or triple date, there is
+        never a shortage of laughter (and food) when they're together.
         `,
       },
       {
@@ -290,8 +290,8 @@ const siteConfig = {
         role: "Bridesmaid",
         image: "/karizma.jpeg",
         bio: `Karizma and Gabi met as co-workers in 2022, shared classrooms for three years, and then became friends.
-        Ironically enough, they’re both pretty introverted people, so it’s not unusual for them to go a while without 
-        talking to only then pick up right where they left off as if no time has passed.
+        Ironically enough, they're both pretty introverted people, so it's not unusual for them to go a while without
+        talking, only to then pick up right where they left off as if no time has passed.
         `,
       },
       {

@@ -151,8 +151,9 @@ const es = {
         role: 'Dama de Honor',
         bio: `Camila es la hermana menor de Kevin y como una segunda hermanita para Gabi. Como las familias
               Herrera y Calle crecieron juntas en la iglesia, Gabi ha visto a Cami pasar de ser la niña con
-              tacones a ser una estudiante universitaria y dama de honor, un hito más
-              que nuestras familias comparten.`,
+              tacones a ser una estudiante universitaria. Gabi no solo está orgullosa de ver a la joven brillante
+              e independiente que es hoy, sino que también espera con ilusión llamar a Camila su cuñada, aunque
+              Camila nunca necesitó ese título para ser considerada una hermanita para Gabi.`,
       },
       {
         ...en.weddingParty.bridesmaids[2],
