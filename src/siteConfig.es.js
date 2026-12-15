@@ -157,22 +157,28 @@ const es = {
       {
         ...en.weddingParty.bridesmaids[2],
         role: 'Dama de Honor',
-        bio: `Sarah es amiga de Gabi de la universidad, a quien conoció a través de Kevin. El primer día que
-              se conocieron, Sarah le preguntó a Gabi si quería un kebab y abrió su mochila para ofrecerle uno.
-              Fue el encuentro más memorable que Gabi ha tenido.`,
+        bio: `Sarah es amiga de Gabi de la universidad, y se conocieron a través de Kevin. El primer día que
+              se conocieron, Sarah le preguntó a Gabi si quería un kebab y procedió a abrir su mochila para
+              ofrecerle uno. Ese día quedó grabado en la mente de Gabi como uno de los encuentros más
+              graciosos y memorables que ha tenido. Su amistad es un caso clásico de "la extrovertida adopta
+              a la introvertida": Sarah hace planes espontáneos y Gabi siempre está feliz de acompañarla.`,
       },
       {
         ...en.weddingParty.bridesmaids[3],
         role: 'Dama de Honor',
-        bio: `Bowie es amiga de Gabi de la universidad, a quien conoció a través de Kevin y Sarah. Se conocieron
-              cuando Gabi conoció a todo el grupo de amigos universitarios de Kevin en un Chili's cerca de MSU,
-              y desde entonces han sido amigas.`,
+        bio: `Bowie es amiga de Gabi de la universidad, y se conocieron a través de Kevin y Sarah. Se conocieron
+              cuando Gabi se unió al grupo de amigos universitarios de Kevin en un Chili's cerca de MSU, y desde
+              entonces han sido amigas. No pasó mucho tiempo antes de que Sarah, Bowie y Gabi se convirtieran en
+              su propio trío, especialmente porque sus parejas también eran muy amigos. Ya sea una salida de
+              chicas o una cita triple, nunca faltan las risas (ni la comida) cuando están juntas.`,
       },
       {
         ...en.weddingParty.bridesmaids[4],
         role: 'Dama de Honor',
-        bio: `Karizma y Gabi se conocieron como compañeras de trabajo en 2022. Después de compartir salones
-              de clase durante tres años y pasar más tiempo juntas fuera del trabajo, pronto se hicieron amigas.`,
+        bio: `Karizma y Gabi se conocieron como compañeras de trabajo en 2022, compartieron salones de clase
+              durante tres años y luego se hicieron amigas. Irónicamente, ambas son personas bastante
+              introvertidas, así que no es raro que pasen un tiempo sin hablar y luego retomen la conversación
+              justo donde la dejaron, como si no hubiera pasado el tiempo.`,
       },
       {
         ...en.weddingParty.bridesmaids[5],

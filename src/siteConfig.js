@@ -266,28 +266,32 @@ const siteConfig = {
         name: "Sarah Al Zahiri",
         role: "Bridesmaid",
         image: "/sarah.jpeg",
-        bio: `Sarah is Gabi's college friend, whom she met through Kevin.
-              The first day they met, Sarah asked Gabi if she wanted a kebab and opened
-              her backpack to offer her one. It was the most memorable encounter
-              Gabi ever had.
+        bio: `Sarah is Gabi's college friend, having met through Kevin.
+              The first day they met, Sarah asked Gabi if she wanted a kebab and proceeded to 
+              open her backpack to offer her one many. That dau is engrained in Gabi's head as the 
+              funniest and most memorable encounters she's ever had. Their friendship is a classic 
+              case of the 'extrovert adopts introvert', with Sarah making spontaneous plans and
+              Gabi always happy to tag along
         `,
       },
       {
         name: "Bowie Lee",
         role: "Bridesmaid",
         image: "/bowie.jpeg",
-        bio: `Bowie is Gabi's college friend, whom she met through Kevin and Sarah.
-        They first met when Gabi met Kevin's whole college friend group at a Chili's
-        near MSU, and they have been friends ever since.
+        bio: `Bowie is Gabi’s college friend, having met through Kevin and Sarah. They first met when
+        Gabi joined Kevin’s college friend group at a Chili’s near MSU, and they have been friends since. 
+        It didn’t take long for Sarah, Bowie, and Gabi to become their own little trio especially since their 
+        significant others were also close friends. Whether it is a girls’ hangout or triple date, there is 
+        never a shortage of laughter (and food) when they’re together.
         `,
       },
       {
         name: "Karizma Antigua",
         role: "Bridesmaid",
         image: "/karizma.jpeg",
-        bio: `Karizma and Gabi met as co-workers in 2022. After sharing classrooms
-        for three years and spending more time together outside of work, they
-        quickly became friends.
+        bio: `Karizma and Gabi met as co-workers in 2022, shared classrooms for three years, and then became friends.
+        Ironically enough, they’re both pretty introverted people, so it’s not unusual for them to go a while without 
+        talking to only then pick up right where they left off as if no time has passed.
         `,
       },
       {
